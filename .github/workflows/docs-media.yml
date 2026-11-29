@@ -74,6 +74,7 @@ jobs:
           # Accounts for this run only (random, masked, never stored).
           for name in ADMIN EDITOR; do
             pass="$(openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 20)Aa1!"
+            # nosemgrep: unsafe-add-mask-workflow-command -- a random value made for this run only, masked so it stays out of the log
             echo "::add-mask::$pass"
             echo "DEMO_${name}_PASSWORD=$pass" >> "$GITHUB_ENV"
           done

@@ -179,6 +179,7 @@ class Images_Page {
 			<?php
 			if ( $query->max_num_pages > 1 ) {
 				echo '<div class="tablenav"><div class="tablenav-pages">';
+				// nosemgrep: echoed-request -- output of paginate_links() through wp_kses_post()
 				echo wp_kses_post(
 					(string) paginate_links(
 						array(

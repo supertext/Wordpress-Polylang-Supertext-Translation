@@ -278,6 +278,7 @@ class Files_Page {
 		header( 'Content-Disposition: attachment; filename="' . $file->file_name . '"' );
 		header( 'X-Content-Type-Options: nosniff' );
 		header( 'Content-Length: ' . strlen( $file->content ) );
+		// nosemgrep: echoed-request -- a file download: attachment, its own Content-Type and nosniff
 		echo $file->content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a file download.
 		exit;
 	}

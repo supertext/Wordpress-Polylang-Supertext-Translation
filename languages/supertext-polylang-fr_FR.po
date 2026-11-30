@@ -1097,3 +1097,21 @@ msgstr "Supertext → Images"
 
 msgid "Sorry, you are not allowed to edit this post."
 msgstr "Désolé, vous n'avez pas l'autorisation de modifier cet article."
+
+msgid "Classic API"
+msgstr "API classique"
+
+msgid "Use the Classic API"
+msgstr "Utiliser l’API classique"
+
+msgid "Ticked (the default): Supertext's classic API, with an API key from supertext.com → Integrations → API. Unticked: Supertext's new platform API, with a workspace key (it starts with st_live_). The platform API doesn't keep links and lists as reliably yet, and Translation review and the Environment setting work with the Classic API only."
+msgstr "Coché (par défaut) : l’API classique de Supertext, avec une clé API de supertext.com → Integrations → API. Décoché : la nouvelle API de plateforme de Supertext, avec une clé d’espace de travail (elle commence par st_live_). L’API de plateforme ne conserve pas encore les liens et les listes de manière aussi fiable, et la révision des traductions ainsi que le réglage « Environnement » ne fonctionnent qu’avec l’API classique."
+
+msgid "Translation review needs the Classic API: while “Classic API” is unticked, every language is translated directly by Supertext."
+msgstr "La révision des traductions nécessite l’API classique : tant que « API classique » est décoché, chaque langue est traduite directement par Supertext."
+
+msgid "Your Supertext credit is used up. Please top up your Supertext account."
+msgstr "Votre crédit Supertext est épuisé. Veuillez recharger votre compte Supertext."
+
+msgid "Supertext refused the request. Check the Supertext language and the formality in the language mapping (Languages → Settings → Machine translation → Supertext)."
+msgstr "Supertext a refusé la requête. Vérifiez la langue Supertext et la formalité dans la correspondance des langues (Langues → Réglages → Traduction automatique → Supertext)."

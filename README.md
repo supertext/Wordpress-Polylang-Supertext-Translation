@@ -70,11 +70,36 @@ orders use a different Supertext API and keep their own client (`includes/Human_
 `Translations` is called once per entity (post, linked term), so a single post translation
 is a small number of file calls, comfortably under the file endpoint's 1-req-per-second cap.
 
+#### Classic API and the platform API (API v2)
+
+The setting **Classic API** (service option `classic_api`, a checkbox below the API key,
+**ticked by default** for new and existing installations; `Client::is_classic()`) chooses the
+Supertext API:
+
+- **Ticked:** the Classic API (API v1) as described above, with `includes/Sdk/V1`.
+- **Unticked:** Supertext's platform API (API v2, `includes/Sdk/V2`,
+  `https://api-platform.supertext.com/v1/`, `Authorization: Bearer st_live_…`; a pasted `Bearer `
+  prefix is stripped). The strings go through `translate/ai/text` (up to 10,000 characters per
+  request, `tag_handling: html`); the SDK sends longer ones through the platform API's file
+  endpoint as HTML. The key check is `GET account` (`Reporting` uses the V2 client's
+  `checkApiKey()` and its `Protocol::apiKeyFingerprint()`). The *Environment* setting and
+  Translation review don't apply: the review service speaks API v1 only, so `route_for()`
+  always returns the platform API. Errors become the same `supertext_<code>` codes
+  (`Client::to_wp_error_v2()`), plus `supertext_insufficient_credit` (402) and
+  `supertext_invalid_request` (422). The base URL is `SUPERTEXT_API_V2_URL` (constant, else
+  environment variable), else the live platform API, then the filter
+  `supertext_polylang_endpoint_v2`.
+
+The Classic API stays the default because the platform API doesn't keep links and lists
+reliably yet (a linked phrase loses its link, links are doubled, list items move into links;
+November 2026).
+
 #### Filters
 
 | Filter | Default | Purpose |
 |--------|---------|---------|
 | `supertext_polylang_endpoint` | `https://api.supertext.com/v1/` | API base URL (also settable in the UI) |
+| `supertext_polylang_endpoint_v2` | `SUPERTEXT_API_V2_URL` (constant, else environment variable), else `https://api-platform.supertext.com/v1/` | Base URL of the platform API (API v2), used when *Classic API* is unticked |
 | `supertext_polylang_auth_headers` | `Authorization: Supertext-Auth-Key {key}`, `Accept`, `User-Agent` | Headers of every AI request |
 | `supertext_polylang_review_endpoint` | `SUPERTEXT_REVIEW_URL` (constant, else environment variable), else `https://localizationreview-production.up.railway.app/v1/` | Base URL of the review service for languages with *Translation review* on (`''` = review off for every language), see [Translation review](#translation-review) |
 | `supertext_polylang_language_code` | The mapped code, else the exact match of the locale, else the SDK default (also for the locale without `_formal`/`_informal`), else `''` | The Supertext target code of a Polylang language (`''` = not supported: `unsupported_language`); wins over the mapping drop-down, which then says so |

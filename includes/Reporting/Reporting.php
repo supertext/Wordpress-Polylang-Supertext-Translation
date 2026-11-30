@@ -19,6 +19,8 @@ use Supertext\Polylang\Sdk\Http\TransportException;
 use Supertext\Polylang\Sdk\Supertext;
 use Supertext\Polylang\Sdk\V1\Client;
 use Supertext\Polylang\Sdk\V1\Protocol;
+use Supertext\Polylang\Sdk\V2\Client as ClientV2;
+use Supertext\Polylang\Sdk\V2\Protocol as ProtocolV2;
 
 /**
  * Version reports to the Supertext Commando Center, the automatic API key check
@@ -137,6 +139,7 @@ final class Reporting {
 	 * @param string                   $orders_base_url The order API's base URL (with trailing slash) for the professional-orders check.
 	 * @param int                      $orders_service_id The ServiceId whose order types the professional-orders check reads.
 	 * @param string                   $screenshots_endpoint VibeBoost's capture endpoint for the screenshots key check.
+	 * @param bool                     $classic_api    The Classic API (API v1) or, when false, the platform API (API v2) for the AI key check.
 	 */
 	public function __construct(
 		private readonly bool $enabled,
@@ -152,7 +155,8 @@ final class Reporting {
 		?callable $now = null,
 		private readonly string $orders_base_url = 'https://www.supertext.com/',
 		private readonly int $orders_service_id = 1,
-		private readonly string $screenshots_endpoint = 'https://vibeboost.me/api/screenshot'
+		private readonly string $screenshots_endpoint = 'https://vibeboost.me/api/screenshot',
+		private readonly bool $classic_api = true
 	) {
 		$this->load = $load;
 		$this->save = $save;
@@ -485,9 +489,12 @@ final class Reporting {
 						list( $email, $order_key ) = explode( "\0", substr( $key, strlen( self::ORDERS_PREFIX ) ), 2 ) + array( '', '' );
 						return $this->check_orders( $email, $order_key );
 					}
+					if ( ! $this->classic_api ) {
+						return ( new ClientV2( $key, baseUrl: $base_url, userAgent: $agent, transport: $transport, now: $now ) )->checkApiKey();
+					}
 					return ( new Client( $key, baseUrl: $base_url, userAgent: $agent, transport: $transport, now: $now ) )->checkApiKey();
 				},
-				array( Protocol::class, 'apiKeyFingerprint' )
+				$this->classic_api ? array( Protocol::class, 'apiKeyFingerprint' ) : array( ProtocolV2::class, 'apiKeyFingerprint' )
 			),
 			systemVersion: $this->system_version,
 			sdkVersion: Supertext::SDK_VERSION,

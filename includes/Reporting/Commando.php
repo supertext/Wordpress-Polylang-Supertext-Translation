@@ -178,15 +178,22 @@ class Commando {
 	 * @param string|null $endpoint        The API base URL to check against (a save in progress); null: the stored one.
 	 * @param bool|null   $enabled         The version reports setting (a save in progress); null: the stored one.
 	 * @param string|null $orders_base_url The order API's base URL (a save in progress); null: the stored environment's.
+	 * @param bool|null   $classic         *Classic API* (a save in progress); null: the stored setting.
 	 * @return Reporting
 	 */
-	public static function reporting( ?string $endpoint = null, ?bool $enabled = null, ?string $orders_base_url = null ): Reporting {
+	public static function reporting( ?string $endpoint = null, ?bool $enabled = null, ?string $orders_base_url = null, ?bool $classic = null ): Reporting {
 		$site_url = self::site_url();
 		$service  = self::service_options();
-		$endpoint = \Supertext\Polylang\Machine_Translation\Client::environment_override() ?? $endpoint ?? (string) ( $service['endpoint'] ?? '' );
-		$endpoint = '' !== trim( $endpoint ) ? $endpoint : Protocol::LIVE_BASE_URL;
-		/** @var string $endpoint */
-		$endpoint = apply_filters( 'supertext_polylang_endpoint', $endpoint, $service );
+		$classic  = $classic ?? \Supertext\Polylang\Machine_Translation\Client::is_classic( $service );
+		if ( $classic ) {
+			$endpoint = \Supertext\Polylang\Machine_Translation\Client::environment_override() ?? $endpoint ?? (string) ( $service['endpoint'] ?? '' );
+			$endpoint = '' !== trim( $endpoint ) ? $endpoint : Protocol::LIVE_BASE_URL;
+			/** @var string $endpoint */
+			$endpoint = apply_filters( 'supertext_polylang_endpoint', $endpoint, $service );
+		} else {
+			// The platform API (API v2): its key check is `GET account`.
+			$endpoint = \Supertext\Polylang\Machine_Translation\Client::v2_url();
+		}
 
 		return new Reporting(
 			enabled: self::enabled( $enabled ),
@@ -195,6 +202,7 @@ class Commando {
 			system_version: (string) get_bloginfo( 'version' ),
 			callback_url: null !== $site_url ? self::ping_url() : null,
 			api_base_url: trailingslashit( $endpoint ),
+			classic_api: $classic,
 			transport: self::$transport ?? new Wp_Http_Transport( '' ),
 			load: static function (): ?string {
 				$value = get_option( self::STATE_OPTION, null );
@@ -261,10 +269,11 @@ class Commando {
 	 * @param string|null $api_key  The AI key being saved; null: the stored one.
 	 * @param string|null $endpoint The API base URL being saved; null: the stored one.
 	 * @param bool|null   $enabled  The version reports setting being saved; null: the stored one.
+	 * @param bool|null   $classic  *Classic API* being saved; null: the stored setting.
 	 * @return KeyCheck|null The AI key's check (null if it already ran in this request or the reporter failed).
 	 */
-	public static function after_settings_saved( ?string $api_key = null, ?string $endpoint = null, ?bool $enabled = null ): ?KeyCheck {
-		$result = self::save_and_report( self::keys( $api_key ), $endpoint, $enabled );
+	public static function after_settings_saved( ?string $api_key = null, ?string $endpoint = null, ?bool $enabled = null, ?bool $classic = null ): ?KeyCheck {
+		$result = self::save_and_report( self::keys( $api_key ), $endpoint, $enabled, null, $classic );
 
 		return null !== $result ? self::check_of( $result, Reporting::KEY_AI ) : null;
 	}
@@ -276,15 +285,16 @@ class Commando {
 	 * @param string|null           $endpoint        The API base URL being saved; null: the stored one.
 	 * @param bool|null             $enabled         The version reports setting being saved; null: the stored one.
 	 * @param string|null           $orders_base_url The order API's base URL being saved; null: the stored one.
+	 * @param bool|null             $classic         *Classic API* being saved; null: the stored setting.
 	 * @return ReporterResult|null Null if it already ran in this request or the reporter failed.
 	 */
-	private static function save_and_report( array $keys, ?string $endpoint = null, ?bool $enabled = null, ?string $orders_base_url = null ): ?ReporterResult {
+	private static function save_and_report( array $keys, ?string $endpoint = null, ?bool $enabled = null, ?string $orders_base_url = null, ?bool $classic = null ): ?ReporterResult {
 		if ( self::$saved ) {
 			return null;
 		}
 		self::$saved = true;
 		try {
-			$result = self::reporting( $endpoint, $enabled, $orders_base_url )->after_settings_saved( $keys );
+			$result = self::reporting( $endpoint, $enabled, $orders_base_url, $classic )->after_settings_saved( $keys );
 		} catch ( \Throwable $e ) {
 			self::debug( $e->getMessage() );
 			return null;

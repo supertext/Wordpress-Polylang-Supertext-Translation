@@ -50,8 +50,9 @@ class Service implements Service_Interface {
 	public function __construct( $options, PLL_Model $model ) {
 		$this->service_options = array_merge(
 			array(
-				'api_key'    => '',
-				'endpoint'   => '',
+				'api_key'     => '',
+				'classic_api' => true,
+				'endpoint'    => '',
 				'languages'  => array(),
 				'politeness' => array(),
 				'review'     => array(),
@@ -176,6 +177,10 @@ class Service implements Service_Interface {
 			'api_key'   => array(
 				'type' => 'string',
 			),
+			'classic_api' => array(
+				// The Classic API (API v1, default) or, when false, Supertext's platform API (API v2).
+				'type' => 'boolean',
+			),
 			'endpoint'  => array(
 				'type' => 'string',
 			),
@@ -240,7 +245,7 @@ class Service implements Service_Interface {
 	 * (`pre_update_option_polylang`): a Supertext language must be one of
 	 * Supertext's targets (stored in Supertext's spelling, anything else becomes
 	 * '' = the suggestion), formality only `more`/`less` and only for a target
-	 * that offers it, Translation review a boolean per language.
+	 * that offers it, Translation review a boolean per language, *Classic API* a boolean.
 	 *
 	 * @param mixed $value The new value of the `polylang` option.
 	 * @return mixed
@@ -274,6 +279,10 @@ class Service implements Service_Interface {
 		$options['languages']  = $clean_languages;
 		$options['politeness'] = $clean_politeness;
 		$options['review']     = $clean_review;
+		if ( array_key_exists( 'classic_api', $options ) ) {
+			$classic                = $options['classic_api'];
+			$options['classic_api'] = true === $classic || 1 === $classic || ( is_string( $classic ) && in_array( strtolower( $classic ), array( '1', 'true', 'on', 'yes' ), true ) );
+		}
 
 		$value['machine_translation_services'][ self::get_slug() ] = $options;
 

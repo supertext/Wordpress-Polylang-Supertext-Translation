@@ -82,20 +82,23 @@ class ReportingTest extends TestCase {
 			}
 			return new HttpResponse( $this->vibeboost[0], $this->vibeboost[1], array() );
 		}
+		if ( 'https://platform.test/v1/account' === $request->url ) {
+			return new HttpResponse( 200, '{"workspace_id":"w1"}', array() );
+		}
 		if ( str_starts_with( $request->url, self::API . 'features' ) ) {
 			return new HttpResponse( $this->features_status, 401 === $this->features_status ? '{"error_code":"UNAUTHORIZED"}' : '[]', array() );
 		}
 		return new HttpResponse( 404, '', array() );
 	}
 
-	private function reporting( bool $enabled = true, string $version = '1.0.0', ?string $site = 'https://www.example.ch/' ): Reporting {
+	private function reporting( bool $enabled = true, string $version = '1.0.0', ?string $site = 'https://www.example.ch/', bool $classic = true ): Reporting {
 		return new Reporting(
 			enabled: $enabled,
 			site_url: $site,
 			plugin_version: $version,
 			system_version: '6.9',
 			callback_url: null !== $site ? $site . 'wp-json/supertext/v1/ping' : null,
-			api_base_url: self::API,
+			api_base_url: $classic ? self::API : 'https://platform.test/v1/',
 			transport: $this->transport(),
 			load: fn() => $this->stored,
 			save: function ( string $json ) {
@@ -106,7 +109,18 @@ class ReportingTest extends TestCase {
 			orders_base_url: self::ORDERS,
 			orders_service_id: 7,
 			screenshots_endpoint: self::VIBEBOOST,
+			classic_api: $classic,
 		);
+	}
+
+	public function test_platform_api_key_check_is_get_account(): void {
+		$result = $this->reporting( true, '1.0.0', 'https://www.example.ch/', false )->after_settings_saved( 'st_live_key' );
+
+		$this->assertNotNull( $result );
+		$this->assertSame( KeyCheck::OK, $result->check->status );
+		$this->assertSame( 'GET', $this->requests[0]->method );
+		$this->assertSame( 'https://platform.test/v1/account', $this->requests[0]->url );
+		$this->assertStringNotContainsString( 'st_live_key', (string) $this->requests[1]->body, 'never the key in the report' );
 	}
 
 	/** @return array<string, string> */

@@ -104,10 +104,15 @@ AI translation is configured in Polylang's own Machine Translation settings.
    You can generate the key at
    **[supertext.com → Integrations → API](https://www.supertext.com/en/integrations/api)** (requires the *Admin* role) — the field links to
    it directly.
-3. Pick the **Environment** (Live / Staging / Testing).
-4. Under **Language mapping**, choose the **Supertext language** for each Polylang
+3. Leave **Classic API** ticked (the default): translations use Supertext's Classic API with
+   the API key from step 2. Untick it to use Supertext's new **platform API** instead; it needs a
+   workspace key (it starts with `st_live_`) from your Supertext workspace. The platform API
+   doesn't keep links and lists as reliably yet, and **Translation review** and the
+   **Environment** work only with the Classic API.
+4. Pick the **Environment** (Live / Staging / Testing; Classic API only).
+5. Under **Language mapping**, choose the **Supertext language** for each Polylang
    language (see [Language mapping](#language-mapping) below).
-5. Save. The service becomes active once a key is stored. Saving checks the key at once
+6. Save. The service becomes active once a key is stored. Saving checks the key at once
    (a cost-free request to Supertext, nothing is translated or billed) and shows the result
    with the Supertext section: *API key checked: the connection to Supertext works.*, or what
    is wrong (see [API key check](#api-key-check)).
@@ -179,6 +184,8 @@ in a side panel. Their corrections come back into WordPress.
 Turn it on per language that is translated **into**: **Languages → Settings → Machine
 Translation → Supertext → Language mapping** → tick **Translation review** in that
 language's row → **Save**. Untick it to turn it off again; nothing else changes.
+Translation review needs the **Classic API** (ticked by default): while it's unticked, every
+language is translated directly by Supertext and the settings say so under the mapping.
 
 - AI translations into that language then go through Supertext's review service instead of
   directly to Supertext. It answers exactly like Supertext and passes everything on with your
@@ -745,6 +752,16 @@ automatically, so you don’t need a manual Reset for the next round.
   (requires the Admin role); no account yet?
   [Create one at supertext.com](https://www.supertext.com/person/en/account/signin). Then click
   **Test connection** on **Supertext → Settings**.
+- **“Supertext rejected the API key …”** right after unticking **Classic API** — the platform
+  API needs a workspace key (`st_live_…`) from your Supertext workspace, not the API key from
+  *Integrations → API*. Enter that key, or tick **Classic API** again.
+- **“Your Supertext credit is used up”** (`supertext_insufficient_credit`, platform API only) —
+  top up your Supertext account, or tick **Classic API**.
+- **“Supertext refused the request”** (`supertext_invalid_request`, platform API only) — check
+  the language's Supertext language and formality in the language mapping; the message ends
+  with Supertext's own explanation.
+- **Links or lists come back wrong** with **Classic API** unticked — the platform API doesn't
+  keep them as reliably yet. Tick **Classic API** and translate again.
 - **“The API key couldn't be checked …”** — Supertext couldn't be reached (network, firewall,
   proxy) or answered with an error (the HTTP status is in the message). The settings are
   saved; click **Test connection** later.

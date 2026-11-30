@@ -240,9 +240,11 @@ gives it what WordPress knows and wires the hooks.
 - **Two keys, by name** (Plugin Health ≥ 0.2, field `api_keys`): `AI translation` (Polylang's
   Supertext service option `api_key`, checked with the SDK's `checkApiKey()`) and, once the
   account email or the Order API Key is set, `Professional orders` (the email and the key from
-  `supertext_polylang_settings`, checked with an authenticated `GET api/v1/util/ordertype/<ServiceId>`
-  of the chosen environment, which costs nothing: 2xx `ok`, 401/403 `invalid`, no answer or 5xx
-  `unreachable`, else `error`; email or key missing: `missing` without a request). The names are
+  `supertext_polylang_settings`, checked with Supertext's account check
+  `GET api/v1/translation/accountcheck` of the chosen environment, which costs nothing and answers
+  HTTP 200 with `true` or `false`: `true` `ok`, `false` or 401/403 `invalid`, no answer or 5xx
+  `unreachable`, else `error`; email or key missing: `missing` without a request. The order types
+  and the quote answer without checking the credentials, so they can't tell a wrong key). The names are
   the dashboard's keys: never translate or rename `Reporting::KEY_AI` / `KEY_ORDERS`. Plugin Health
   gets one key value per name; the orders value combines email and key
   (`Reporting::orders_key()`), so a change of either is checked again; the checker recognizes it

@@ -98,7 +98,11 @@ add_filter(
 		if ( str_starts_with( (string) $url, 'https://pluginhealth.supertext.com/' ) ) {
 			return array( 'response' => array( 'code' => 200, 'message' => 'OK' ), 'headers' => array( 'content-type' => 'application/json' ), 'body' => '{"ok":true}', 'cookies' => array() );
 		}
-		// Order API (professional translation): the translation types, which the key check reads.
+		// Order API (professional translation): the account check, which the key check reads.
+		if ( preg_match( '#^https://[a-z.]*supertext\.(?:com|ch)/api/v1/translation/accountcheck#', (string) $url ) ) {
+			return array( 'response' => array( 'code' => 200, 'message' => 'OK' ), 'headers' => array( 'content-type' => 'application/json' ), 'body' => 'true', 'cookies' => array() );
+		}
+		// Order API: the translation types.
 		if ( preg_match( '#^https://[a-z.]*supertext\.(?:com|ch)/api/v1/util/ordertype/#', (string) $url ) ) {
 			$types = array(
 				array( 'Name' => 'Translation', 'Description' => 'Professional translation by a native speaker.', 'ShortDescription' => 'Translation', 'OrderTypeConfigurationId' => 1, 'OrderTypeId' => 6 ),

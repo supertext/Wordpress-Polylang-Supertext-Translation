@@ -363,8 +363,11 @@ final class Reporting {
 	}
 
 	/**
-	 * Checks the professional-orders credentials: an authenticated GET of the order types
-	 * (costs nothing). 2xx ok, 401/403 invalid, no answer or 5xx unreachable, else error.
+	 * Checks the professional-orders credentials with Supertext's account check
+	 * (`GET api/v1/translation/accountcheck`, costs nothing). It answers HTTP 200 with
+	 * `true` or `false`: true ok, false or 401/403 invalid, no answer or 5xx unreachable,
+	 * else error. (The order types answer without checking the credentials, so they can't
+	 * tell a wrong key.)
 	 *
 	 * @param string $email   The account email.
 	 * @param string $api_key The Order API Key.
@@ -381,7 +384,7 @@ final class Reporting {
 			$response = $this->transport->send(
 				new HttpRequest(
 					'GET',
-					$this->orders_base_url . 'api/v1/util/ordertype/' . $this->orders_service_id,
+					$this->orders_base_url . 'api/v1/translation/accountcheck',
 					array(
 						'Authorization' => 'Basic ' . base64_encode( trim( $email ) . ':' . trim( $api_key ) ),
 						'Accept'        => 'application/json',
@@ -397,8 +400,10 @@ final class Reporting {
 			return new KeyCheck( KeyCheck::ERROR, $at, null, null, $fingerprint );
 		}
 		$status = $response->status;
+		$answer = strtolower( trim( (string) $response->body ) );
 		$result = match ( true ) {
-			$status >= 200 && $status < 300 => KeyCheck::OK,
+			$status >= 200 && $status < 300 && 'true' === $answer => KeyCheck::OK,
+			$status >= 200 && $status < 300 && 'false' === $answer => KeyCheck::INVALID,
 			401 === $status || 403 === $status => KeyCheck::INVALID,
 			$status >= 500 => KeyCheck::UNREACHABLE,
 			default => KeyCheck::ERROR,

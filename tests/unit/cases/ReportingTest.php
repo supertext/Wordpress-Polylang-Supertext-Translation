@@ -41,6 +41,9 @@ class ReportingTest extends TestCase {
 	/** @var int */
 	private $orders_status = 200;
 
+	/** @var string The account check's answer. */
+	private $orders_body = 'true';
+
 	/** @var bool */
 	private $orders_down = false;
 
@@ -70,11 +73,11 @@ class ReportingTest extends TestCase {
 			}
 			return new HttpResponse( 202, '{"ok":true}', array() );
 		}
-		if ( str_starts_with( $request->url, self::ORDERS . 'api/v1/util/ordertype/' ) ) {
+		if ( self::ORDERS . 'api/v1/translation/accountcheck' === $request->url ) {
 			if ( $this->orders_down ) {
 				throw new TransportException( 'timeout' );
 			}
-			return new HttpResponse( $this->orders_status, '[]', array() );
+			return new HttpResponse( $this->orders_status, $this->orders_body, array() );
 		}
 		if ( str_starts_with( $request->url, self::VIBEBOOST ) ) {
 			if ( null === $this->vibeboost ) {
@@ -307,7 +310,7 @@ class ReportingTest extends TestCase {
 		$orders = array_values( array_filter( $this->requests, static fn( $r ) => str_starts_with( $r->url, self::ORDERS ) ) );
 		$this->assertCount( 1, $orders );
 		$this->assertSame( 'GET', $orders[0]->method );
-		$this->assertSame( self::ORDERS . 'api/v1/util/ordertype/7', $orders[0]->url );
+		$this->assertSame( self::ORDERS . 'api/v1/translation/accountcheck', $orders[0]->url );
 		$this->assertSame( 'Basic ' . base64_encode( 'shop@example.ch:' . self::ORDER_KEY ), $orders[0]->headers['Authorization'] );
 		foreach ( $this->requests as $request ) {
 			if ( self::REPORT_URL === $request->url ) {
@@ -360,6 +363,15 @@ class ReportingTest extends TestCase {
 	}
 
 	public function test_orders_check_results(): void {
+		$this->assertSame( KeyCheck::OK, $this->reporting()->check_orders( 'shop@example.ch', self::ORDER_KEY )->status );
+		// Supertext answers wrong credentials with HTTP 200 and false.
+		$this->orders_body = 'false';
+		$check             = $this->reporting()->check_orders( 'shop@example.ch', self::ORDER_KEY );
+		$this->assertSame( KeyCheck::INVALID, $check->status );
+		$this->assertSame( 200, $check->httpStatus );
+		$this->orders_body = '[]';
+		$this->assertSame( KeyCheck::ERROR, $this->reporting()->check_orders( 'shop@example.ch', self::ORDER_KEY )->status );
+		$this->orders_body   = 'true';
 		$this->orders_status = 401;
 		$this->assertSame( KeyCheck::INVALID, $this->reporting()->check_orders( 'shop@example.ch', self::ORDER_KEY )->status );
 		$this->orders_status = 503;

@@ -63,7 +63,9 @@ class CommandoTest extends TestCase {
 				$this->test->requests[] = $request;
 				return str_contains( $request->url, '/report' )
 					? new HttpResponse( 202, '{"ok":true}', array() )
-					: new HttpResponse( 200, '[]', array() );
+					: ( str_ends_with( $request->url, 'api/v1/translation/accountcheck' )
+						? new HttpResponse( 200, 'true', array() )
+						: new HttpResponse( 200, '[]', array() ) );
 			}
 		};
 	}
@@ -170,7 +172,7 @@ class CommandoTest extends TestCase {
 
 		$this->assertSame( array( Reporting::KEY_AI, Reporting::KEY_ORDERS ), array_keys( $checks ) );
 		$this->assertSame( KeyCheck::OK, $checks[ Reporting::KEY_ORDERS ]->status );
-		$this->assertSame( 'https://www.supertext.com/api/v1/util/ordertype/' . Settings::service_id(), $this->requests[1]->url );
+		$this->assertSame( 'https://www.supertext.com/api/v1/translation/accountcheck', $this->requests[1]->url );
 		$this->assertSame( KeyCheck::OK, Commando::last_check( Reporting::KEY_ORDERS )->status );
 		$this->assertCount( 2, Commando::last_checks() );
 	}

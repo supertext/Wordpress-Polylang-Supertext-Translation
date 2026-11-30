@@ -91,14 +91,16 @@ class Settings implements Settings_Interface {
 	 */
 	public function is_api_key_valid( array $options ): WP_Error {
 		$api_key = $this->has_api_key( $options ) ? (string) $options['api_key'] : '';
-		$check   = Commando::after_settings_saved( $api_key, (string) ( $options['endpoint'] ?? '' ) );
+		$classic = Client::is_classic( $options );
+		$check   = Commando::after_settings_saved( $api_key, (string) ( $options['endpoint'] ?? '' ), null, $classic );
 
 		if ( null === $check ) {
 			// Already checked in this request, or the reporter failed: the plain check.
 			$error = ( new Service(
 				array(
-					'api_key'  => $api_key,
-					'endpoint' => $options['endpoint'] ?? '',
+					'api_key'     => $api_key,
+					'endpoint'    => $options['endpoint'] ?? '',
+					'classic_api' => $classic,
 				),
 				$this->model
 			) )->get_client()->is_api_key_valid();
@@ -176,6 +178,7 @@ class Settings implements Settings_Interface {
 	public function print_settings_fields() {
 		$api_key  = (string) ( $this->options['api_key'] ?? '' );
 		$endpoint = (string) ( $this->options['endpoint'] ?? '' );
+		$classic  = Client::is_classic( $this->options );
 		?>
 		<tr>
 			<th scope="row"><label for="pll-supertext-api-key"><?php esc_html_e( 'API key', 'supertext-polylang' ); ?></label></th>
@@ -206,6 +209,24 @@ class Settings implements Settings_Interface {
 					); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link built from escaped parts.
 					?>
 				</p>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><?php esc_html_e( 'Classic API', 'supertext-polylang' ); ?></th>
+			<td>
+				<?php // The hidden 0 is sent when the box is unticked, so unticking it is saved too. ?>
+				<input type="hidden" name="<?php echo esc_attr( $this->input_base_name . '[classic_api]' ); ?>" value="0" />
+				<label for="pll-supertext-classic-api">
+					<input
+						type="checkbox"
+						id="pll-supertext-classic-api"
+						name="<?php echo esc_attr( $this->input_base_name . '[classic_api]' ); ?>"
+						value="1"
+						<?php checked( $classic ); ?>
+					/>
+					<?php esc_html_e( 'Use the Classic API', 'supertext-polylang' ); ?>
+				</label>
+				<p class="description"><?php esc_html_e( 'Ticked (the default): Supertext\'s classic API, with an API key from supertext.com → Integrations → API. Unticked: Supertext\'s new platform API, with a workspace key (it starts with st_live_). The platform API doesn\'t keep links and lists as reliably yet, and Translation review and the Environment setting work with the Classic API only.', 'supertext-polylang' ); ?></p>
 			</td>
 		</tr>
 		<tr>
@@ -363,6 +384,9 @@ class Settings implements Settings_Interface {
 				<p class="description">
 					<?php esc_html_e( 'Translation review: translations into a language with this box ticked go through Supertext\'s review service, so reviewers can check and correct them on the website with the Supertext Localization Review extension. Their corrections are used the next time the content is translated.', 'supertext-polylang' ); ?>
 				</p>
+				<?php if ( ! Client::is_classic( $this->options ) ) : ?>
+					<p class="description"><strong><?php esc_html_e( 'Translation review needs the Classic API: while “Classic API” is unticked, every language is translated directly by Supertext.', 'supertext-polylang' ); ?></strong></p>
+				<?php endif; ?>
 				<script>
 				( function () {
 					document.querySelectorAll( '.supertext-language-select' ).forEach( function ( select ) {

@@ -12,6 +12,9 @@ use Supertext\Polylang\Reporting\Commando;
 use Supertext\Polylang\Sdk\V1\Client as SdkClient;
 use Supertext\Polylang\Sdk\V1\Segment;
 use Supertext\Polylang\Sdk\V1\SupertextException;
+use Supertext\Polylang\Sdk\V2\Client as SdkClientV2;
+use Supertext\Polylang\Sdk\V2\Protocol as ProtocolV2;
+use Supertext\Polylang\Sdk\V2\SupertextException as SupertextExceptionV2;
 use Translations;
 use PLL_Language;
 use WP_Error;
@@ -28,6 +31,12 @@ use WP_Syntex\Polylang_Pro\Modules\Machine_Translation\Clients\Client_Interface;
  * The protocol (upload, poll, download, delete, auth header, HTTP 429 retries,
  * language codes, one `data-st-id` element per string) is the Supertext PHP SDK's,
  * bundled in includes/Sdk; HTTP goes through WordPress (Wp_Http_Transport).
+ *
+ * Two Supertext APIs, chosen by the setting *Classic API* (`classic_api`, on by
+ * default): the Classic API (API v1, the file endpoint described here) and, with the
+ * box unticked, Supertext's platform API (API v2, `Bearer st_live_…` workspace keys,
+ * text requests of up to 10,000 characters; longer texts go through its file
+ * endpoint). Translation review works only with the Classic API.
  *
  * File translation (not the text endpoint) is used deliberately: it accepts up to
  * 1,000,000 characters in a single request, so a whole post goes in one call
@@ -66,6 +75,20 @@ class Client implements Client_Interface {
 	 * @var string
 	 */
 	const REVIEW_URL = 'https://localizationreview-production.up.railway.app/v1/';
+
+	/**
+	 * Supertext's platform API (API v2), used when *Classic API* is unticked.
+	 *
+	 * @var string
+	 */
+	const V2_ROUTE = ProtocolV2::LIVE_BASE_URL;
+
+	/**
+	 * Whether the Classic API (API v1) is used; false: the platform API (API v2).
+	 *
+	 * @var bool
+	 */
+	private $classic;
 
 	/**
 	 * The Supertext API key.
@@ -135,24 +158,86 @@ class Client implements Client_Interface {
 	 *     @type array  $politeness Optional. Map of Polylang language slug => `more`, `less` or ''.
 	 *     @type array  $review     Optional. Map of Polylang language slug => Translation review on.
 	 *     @type string $review_url Optional. The review service (default: self::review_url()); '' = review off.
+	 *     @type bool   $classic_api Optional. The Classic API (API v1, default) or, when false, the platform API (API v2).
 	 * }
 	 */
 	public function __construct( array $options ) {
-		$this->api_key   = (string) preg_replace( '/^\s*Supertext-Auth-Key\s+/i', '', trim( (string) ( $options['api_key'] ?? '' ) ) );
+		$this->api_key    = self::normalize_key( (string) ( $options['api_key'] ?? '' ) );
 		$this->languages  = isset( $options['languages'] ) && is_array( $options['languages'] ) ? $options['languages'] : array();
 		$this->politeness = isset( $options['politeness'] ) && is_array( $options['politeness'] ) ? $options['politeness'] : array();
+		$this->classic    = self::is_classic( $options );
 
-		$endpoint = self::environment_override() ?? ( ! empty( $options['endpoint'] ) ? $options['endpoint'] : self::DEFAULT_ROUTE );
-		/** @var string $endpoint */
-		$endpoint    = apply_filters( 'supertext_polylang_endpoint', $endpoint, $options );
+		if ( $this->classic ) {
+			$endpoint = self::environment_override() ?? ( ! empty( $options['endpoint'] ) ? $options['endpoint'] : self::DEFAULT_ROUTE );
+			/** @var string $endpoint */
+			$endpoint = apply_filters( 'supertext_polylang_endpoint', $endpoint, $options );
+		} else {
+			$endpoint = self::v2_url();
+		}
 		$this->route = trailingslashit( $endpoint );
 
 		$this->review = array();
 		foreach ( ( isset( $options['review'] ) && is_array( $options['review'] ) ? $options['review'] : array() ) as $slug => $on ) {
 			$this->review[ (string) $slug ] = (bool) $on;
 		}
-		$review_url         = trim( (string) ( array_key_exists( 'review_url', $options ) ? $options['review_url'] : self::review_url() ) );
-		$this->review_route = '' === $review_url || rtrim( $review_url, '/' ) === rtrim( $this->route, '/' ) ? '' : trailingslashit( $review_url );
+		$review_url = trim( (string) ( array_key_exists( 'review_url', $options ) ? $options['review_url'] : self::review_url() ) );
+		// The review service speaks API v1 only: with the platform API, review is off.
+		$this->review_route = ! $this->classic || '' === $review_url || rtrim( $review_url, '/' ) === rtrim( $this->route, '/' ) ? '' : trailingslashit( $review_url );
+	}
+
+	/**
+	 * The API key as Supertext expects it: a pasted `Supertext-Auth-Key ` (API v1) or
+	 * `Bearer ` (API v2) prefix is removed, so exactly one prefix is sent.
+	 *
+	 * @param string $key The key as entered.
+	 * @return string
+	 */
+	public static function normalize_key( #[\SensitiveParameter] string $key ): string {
+		return (string) preg_replace( '/^\s*(?:Supertext-Auth-Key|Bearer)\s+/i', '', trim( $key ) );
+	}
+
+	/**
+	 * Whether the service options choose the Classic API (API v1). On unless the
+	 * *Classic API* box was saved unticked.
+	 *
+	 * @param array $options The service options.
+	 * @return bool
+	 */
+	public static function is_classic( array $options ): bool {
+		return ! array_key_exists( 'classic_api', $options ) || ! in_array( $options['classic_api'], array( false, 0, '0', '' ), true );
+	}
+
+	/**
+	 * The platform API's base URL (API v2): the `SUPERTEXT_API_V2_URL` constant
+	 * (wp-config.php), else the environment variable of that name, else
+	 * Supertext's platform API; then the `supertext_polylang_endpoint_v2` filter.
+	 *
+	 * @return string
+	 */
+	public static function v2_url(): string {
+		if ( defined( 'SUPERTEXT_API_V2_URL' ) ) {
+			$url = (string) constant( 'SUPERTEXT_API_V2_URL' );
+		} else {
+			$env = getenv( 'SUPERTEXT_API_V2_URL' );
+			$url = false === $env ? '' : $env;
+		}
+		$url = '' !== trim( $url ) ? trim( $url ) : self::V2_ROUTE;
+
+		/**
+		 * Filters the base URL of Supertext's platform API (API v2).
+		 *
+		 * @param string $url The base URL.
+		 */
+		return trailingslashit( trim( (string) apply_filters( 'supertext_polylang_endpoint_v2', $url ) ) );
+	}
+
+	/**
+	 * Whether this client uses the Classic API (API v1).
+	 *
+	 * @return bool
+	 */
+	public function uses_classic_api(): bool {
+		return $this->classic;
 	}
 
 	/**
@@ -335,16 +420,16 @@ class Client implements Client_Interface {
 
 		try {
 			$result = $this->sdk( $timeout, $route )->translateTexts( $segments, $target_lang, '' !== $source_lang ? $source_lang : null, $politeness );
-		} catch ( SupertextException $e ) {
+		} catch ( SupertextException | SupertextExceptionV2 $e ) {
 			// A key rejected through the review service isn't the key check's result (the check
 			// always goes directly to Supertext), so only a direct rejection is reported.
-			if ( SupertextException::AUTHENTICATION_FAILURE === $e->errorCode && $route === $this->route ) {
+			if ( 'authentication_failure' === $e->errorCode && $route === $this->route ) {
 				// Tell the Commando Center the key was rejected (once, when its status changes).
 				Commando::authentication_failed( in_array( (int) $e->status, array( 401, 403 ), true ) ? (int) $e->status : 401 );
 			} else {
 				Commando::on_request();
 			}
-			return self::to_wp_error( $e );
+			return $e instanceof SupertextExceptionV2 ? self::to_wp_error_v2( $e ) : self::to_wp_error( $e );
 		}
 		Commando::on_request();
 
@@ -358,15 +443,29 @@ class Client implements Client_Interface {
 	}
 
 	/**
-	 * The SDK client for one call. The key check always goes directly to Supertext.
+	 * The SDK client for one call: API v1 (Classic API) or API v2 (platform API).
+	 * The key check always goes directly to Supertext.
 	 *
 	 * @param int         $timeout Seconds to wait for a translation.
 	 * @param string|null $route   Base URL (the review service for review languages), null = the API.
-	 * @return SdkClient
+	 * @return SdkClient|SdkClientV2
 	 */
-	private function sdk( int $timeout = 180, ?string $route = null ): SdkClient {
+	private function sdk( int $timeout = 180, ?string $route = null ): SdkClient|SdkClientV2 {
 		/** @var int $interval */
 		$interval = max( 1, (int) apply_filters( 'supertext_polylang_poll_interval', 2 ) );
+		$agent    = 'supertext-wordpress-polylang/' . ( defined( 'SUPERTEXT_POLYLANG_VERSION' ) ? SUPERTEXT_POLYLANG_VERSION : 'dev' );
+
+		if ( ! $this->classic ) {
+			return new SdkClientV2(
+				$this->api_key,
+				baseUrl: $this->route,
+				pollInterval: (float) $interval,
+				timeout: (float) max( $interval, $timeout ),
+				requestTimeout: 30.0,
+				userAgent: $agent,
+				transport: new Wp_Http_Transport( $this->api_key ),
+			);
+		}
 
 		return new SdkClient(
 			$this->api_key,
@@ -374,9 +473,54 @@ class Client implements Client_Interface {
 			pollInterval: (float) $interval,
 			timeout: (float) max( $interval, $timeout ),
 			requestTimeout: 30.0,
-			userAgent: 'supertext-wordpress-polylang/' . ( defined( 'SUPERTEXT_POLYLANG_VERSION' ) ? SUPERTEXT_POLYLANG_VERSION : 'dev' ),
+			userAgent: $agent,
 			transport: new Wp_Http_Transport( $this->api_key ),
 		);
+	}
+
+	/**
+	 * Turns an API v2 error into a WP_Error like to_wp_error(): the codes both APIs
+	 * share get the same message, the platform API's own (no credit left, a request
+	 * it refused) their own.
+	 *
+	 * @param SupertextExceptionV2 $e The SDK error.
+	 * @return WP_Error
+	 */
+	public static function to_wp_error_v2( SupertextExceptionV2 $e ): WP_Error {
+		switch ( $e->errorCode ) {
+			case SupertextExceptionV2::INSUFFICIENT_CREDIT:
+				$error = new WP_Error( 'supertext_insufficient_credit', __( 'Your Supertext credit is used up. Please top up your Supertext account.', 'supertext-polylang' ) );
+				break;
+			case SupertextExceptionV2::INVALID_REQUEST:
+				$error = new WP_Error( 'supertext_invalid_request', __( 'Supertext refused the request. Check the Supertext language and the formality in the language mapping (Languages → Settings → Machine translation → Supertext).', 'supertext-polylang' ) );
+				break;
+			case SupertextExceptionV2::CONFLICT:
+			case SupertextExceptionV2::UNEXPECTED_STATUS:
+				return self::to_wp_error( new SupertextException( SupertextException::UNEXPECTED_STATUS, status: $e->status, detail: $e->detail ) );
+			default:
+				$codes = array(
+					SupertextExceptionV2::MISSING_API_KEY        => SupertextException::MISSING_API_KEY,
+					SupertextExceptionV2::AUTHENTICATION_FAILURE => SupertextException::AUTHENTICATION_FAILURE,
+					SupertextExceptionV2::UNSUPPORTED_LANGUAGE   => SupertextException::UNSUPPORTED_LANGUAGE,
+					SupertextExceptionV2::NOT_FOUND              => SupertextException::NOT_FOUND,
+					SupertextExceptionV2::PAYLOAD_TOO_LARGE      => SupertextException::PAYLOAD_TOO_LARGE,
+					SupertextExceptionV2::TOO_MANY_REQUESTS      => SupertextException::TOO_MANY_REQUESTS,
+					SupertextExceptionV2::SERVICE_UNAVAILABLE    => SupertextException::SERVICE_UNAVAILABLE,
+					SupertextExceptionV2::TRANSPORT_ERROR        => SupertextException::TRANSPORT_ERROR,
+					SupertextExceptionV2::INCOMPLETE_RESPONSE    => SupertextException::INCOMPLETE_RESPONSE,
+					SupertextExceptionV2::TRANSLATION_ERROR      => SupertextException::TRANSLATION_ERROR,
+					SupertextExceptionV2::FILE_DELETED           => SupertextException::FILE_DELETED,
+					SupertextExceptionV2::TIMEOUT                => SupertextException::TIMEOUT,
+				);
+				return self::to_wp_error( new SupertextException( $codes[ $e->errorCode ] ?? SupertextException::UNEXPECTED_STATUS, status: $e->status, detail: $e->detail ) );
+		}
+
+		$detail = (string) $e->detail;
+		if ( '' !== $detail ) {
+			$error = new WP_Error( (string) $error->get_error_code(), $error->get_error_message() . ' — ' . $detail );
+		}
+
+		return $error;
 	}
 
 	/**
@@ -493,7 +637,8 @@ class Client implements Client_Interface {
 	}
 
 	/**
-	 * Tells whether the API key is valid by calling the (cost-free) features endpoint.
+	 * Tells whether the API key is valid by calling the (cost-free) features endpoint
+	 * (API v1) or `GET account` (API v2).
 	 *
 	 * @return WP_Error An empty WP_Error if valid, a filled WP_Error otherwise.
 	 */
@@ -502,6 +647,8 @@ class Client implements Client_Interface {
 			$this->sdk()->validateApiKey();
 		} catch ( SupertextException $e ) {
 			return self::to_wp_error( $e );
+		} catch ( SupertextExceptionV2 $e ) {
+			return self::to_wp_error_v2( $e );
 		}
 
 		return new WP_Error();

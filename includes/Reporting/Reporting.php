@@ -137,7 +137,6 @@ final class Reporting {
 	 * @param string|null              $report_url     Tests: the center's URL (default: SUPERTEXT_REPORT_URL, else Plugin Health's).
 	 * @param (callable(): float)|null $now            Tests: wall-clock Unix seconds.
 	 * @param string                   $orders_base_url The order API's base URL (with trailing slash) for the professional-orders check.
-	 * @param int                      $orders_service_id The ServiceId whose order types the professional-orders check reads.
 	 * @param string                   $screenshots_endpoint VibeBoost's capture endpoint for the screenshots key check.
 	 * @param bool                     $classic_api    The Classic API (API v1) or, when false, the platform API (API v2) for the AI key check.
 	 */
@@ -154,7 +153,6 @@ final class Reporting {
 		private readonly ?string $report_url = null,
 		?callable $now = null,
 		private readonly string $orders_base_url = 'https://www.supertext.com/',
-		private readonly int $orders_service_id = 1,
 		private readonly string $screenshots_endpoint = 'https://vibeboost.me/api/screenshot',
 		private readonly bool $classic_api = true
 	) {

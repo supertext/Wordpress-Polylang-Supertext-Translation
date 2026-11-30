@@ -212,7 +212,6 @@ class Commando {
 				update_option( self::STATE_OPTION, $json, false );
 			},
 			orders_base_url: $orders_base_url ?? Settings::base_url(),
-			orders_service_id: Settings::service_id(),
 			screenshots_endpoint: (string) apply_filters( 'supertext_polylang_screenshot_endpoint', \Supertext\Polylang\Integrations\VibeBoost\Client::ENDPOINT ),
 		);
 	}

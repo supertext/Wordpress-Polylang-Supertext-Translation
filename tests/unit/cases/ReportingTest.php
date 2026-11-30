@@ -110,7 +110,6 @@ class ReportingTest extends TestCase {
 			report_url: self::REPORT_URL,
 			now: static fn() => 1791900000.0,
 			orders_base_url: self::ORDERS,
-			orders_service_id: 7,
 			screenshots_endpoint: self::VIBEBOOST,
 			classic_api: $classic,
 		);

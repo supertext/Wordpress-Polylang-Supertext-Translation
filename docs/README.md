@@ -372,7 +372,8 @@ logo marks the action.)
 
 Each selected item is translated and a linked translation is created. A notice reports how
 many translations were created. (Items already translated, or whose source language equals
-the target, are skipped.)
+the target, are skipped. Items you aren't allowed to edit are skipped too, with an error; the
+same applies to quotes and orders of the human translation below.)
 
 **Translation review:** if your administrator turned on *Translation review* for a language,
 reviewers (your colleagues or Supertext linguists) check and correct the translations on the

@@ -367,6 +367,10 @@ class Bulk_Actions {
 		if ( ! $post instanceof WP_Post || ! $lang ) {
 			return false;
 		}
+		// WordPress doesn't check custom bulk actions per post: only posts this user may edit.
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return new WP_Error( 'supertext_not_allowed', __( 'Sorry, you are not allowed to edit this post.', 'supertext-polylang' ) );
+		}
 
 		$source = $model->post->get_language( $post_id );
 		if ( $source && $source->slug === $target_lang ) {
@@ -446,6 +450,10 @@ class Bulk_Actions {
 
 		if ( ! $post instanceof WP_Post || ! $lang || ! $source ) {
 			return new WP_Error( 'supertext_invalid', __( 'Invalid post, or missing source/target language.', 'supertext-polylang' ) );
+		}
+		// Orders and quotes: only posts this user may edit (WordPress doesn't check custom bulk actions per post).
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return new WP_Error( 'supertext_not_allowed', __( 'Sorry, you are not allowed to edit this post.', 'supertext-polylang' ) );
 		}
 
 		// Never translate a post into its own language.

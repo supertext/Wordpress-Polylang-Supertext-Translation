@@ -158,7 +158,8 @@ class Images_Page {
 				<?php
 				$rows = 0;
 				foreach ( $query->posts as $post ) {
-					if ( ! $post instanceof WP_Post ) {
+					// Only translations this user may edit (Contributors don't see others' drafts or private posts).
+					if ( ! $post instanceof WP_Post || ! current_user_can( 'edit_post', $post->ID ) ) {
 						continue;
 					}
 					$records = get_post_meta( $post->ID, Post_Links::META, true );

@@ -210,7 +210,7 @@ final class Reviews {
 				return MT_Client::to_wp_error_v2( $e );
 			}
 			$currency = strtoupper( (string) array_key_first( $quote->prices ) );
-			$price    = (float) ( reset( $quote->prices ) ?: 0.0 );
+			$price    = (float) ( array_values( $quote->prices )[0] ?? 0.0 );
 			if ( '' !== $total['currency'] && $currency !== $total['currency'] ) {
 				return new WP_Error( 'supertext_review_currency', __( 'Supertext quoted different currencies; order the languages separately.', 'supertext-polylang' ) );
 			}
@@ -606,8 +606,11 @@ final class Reviews {
 			return null;
 		}
 		$plain = openssl_decrypt( substr( $raw, 28 ), 'aes-256-gcm', self::secret_key(), OPENSSL_RAW_DATA, substr( $raw, 0, 12 ), substr( $raw, 12, 16 ) );
+		if ( false === $plain ) {
+			return null;
+		}
 
-		return false === $plain || '' === $plain ? null : $plain;
+		return '' === $plain ? null : $plain;
 	}
 
 	/**

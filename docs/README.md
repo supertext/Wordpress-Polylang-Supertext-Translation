@@ -109,7 +109,9 @@ AI translation is configured in Polylang's own Machine Translation settings.
    the API key from step 2. Untick it to use Supertext's new **platform API** instead; it needs a
    workspace key (it starts with `st_live_`) from your Supertext workspace. The platform API
    doesn't keep links and lists as reliably yet, and **Translation review** and the
-   **Environment** work only with the Classic API.
+   **Environment** work only with the Classic API: while it's unticked, they are hidden (their
+   values are kept). Unticked also offers the **Supertext Reviewed Translation** bulk action
+   (see [Reviewed translation](#reviewed-translation-ai--linguist)).
 4. Pick the **Environment** (Live / Staging / Testing; Classic API only).
 5. Under **Language mapping**, choose the **Supertext language** for each Polylang
    language (see [Language mapping](#language-mapping) below).
@@ -186,7 +188,7 @@ Turn it on per language that is translated **into**: **Languages → Settings �
 Translation → Supertext → Language mapping** → tick **Translation review** in that
 language's row → **Save**. Untick it to turn it off again; nothing else changes.
 Translation review needs the **Classic API** (ticked by default): while it's unticked, every
-language is translated directly by Supertext and the settings say so under the mapping.
+language is translated directly by Supertext and the column is hidden (the ticks are kept).
 
 - AI translations into that language then go through Supertext's review service instead of
   directly to Supertext. It answers exactly like Supertext and passes everything on with your

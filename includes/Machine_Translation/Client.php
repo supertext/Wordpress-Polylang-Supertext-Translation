@@ -309,6 +309,60 @@ class Client implements Client_Interface {
 	}
 
 	/**
+	 * Whether this client talks to Supertext's platform API (API v2): reviewed
+	 * translation ({@see \Supertext\Polylang\Human_Translation\Reviews}) needs it.
+	 *
+	 * @return bool
+	 */
+	public function is_platform(): bool {
+		return ! $this->classic && '' !== $this->api_key;
+	}
+
+	/**
+	 * The platform API's SDK client (API v2) for reviewed translation.
+	 *
+	 * @return SdkClientV2
+	 */
+	public function platform_sdk(): SdkClientV2 {
+		$agent = 'supertext-wordpress-polylang/' . ( defined( 'SUPERTEXT_POLYLANG_VERSION' ) ? SUPERTEXT_POLYLANG_VERSION : 'dev' );
+
+		return new SdkClientV2(
+			$this->api_key,
+			baseUrl: self::v2_url(),
+			requestTimeout: 60.0,
+			userAgent: $agent,
+			transport: new Wp_Http_Transport( $this->api_key ),
+		);
+	}
+
+	/**
+	 * The Supertext codes for a language pair, as the AI translation uses them
+	 * (mapping, exact match, SDK default), and the target's politeness.
+	 *
+	 * @param PLL_Language $source Source language.
+	 * @param PLL_Language $target Target language.
+	 * @return array{source: string, target: string, politeness: string}|WP_Error `unsupported_language` with the language's name.
+	 */
+	public function codes( PLL_Language $source, PLL_Language $target ) {
+		try {
+			$target_code = $this->target_code( $target );
+		} catch ( SupertextException $e ) {
+			return self::to_wp_error( $e, $target );
+		}
+		try {
+			$source_code = $this->source_code( $source );
+		} catch ( SupertextException $e ) {
+			return self::to_wp_error( $e, $source );
+		}
+
+		return array(
+			'source'     => $source_code,
+			'target'     => $target_code,
+			'politeness' => Language_Codes::politeness( $target_code, (string) ( $this->politeness[ $target->slug ] ?? '' ), $target->locale ),
+		);
+	}
+
+	/**
 	 * Translates a Translations object in place and returns it.
 	 *
 	 * @param Translations      $translations    Translations object.

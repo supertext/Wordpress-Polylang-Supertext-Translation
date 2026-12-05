@@ -176,6 +176,7 @@ add_filter(
 
 // Write completed human-translation orders back into the target posts.
 \Supertext\Polylang\Human_Translation\Writeback::init();
+\Supertext\Polylang\Human_Translation\Reviews::init();
 
 // Block deleting a source post while it has an in-progress human-translation order.
 \Supertext\Polylang\Human_Translation\Source_Lock::init();

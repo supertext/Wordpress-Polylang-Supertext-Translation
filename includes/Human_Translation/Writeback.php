@@ -250,7 +250,7 @@ class Writeback {
 	 * @param string $html Translated HTML document.
 	 * @return array<string, string>
 	 */
-	private static function parse_html( string $html ): array {
+	public static function parse_html( string $html ): array {
 		$out = array();
 
 		$dom      = new DOMDocument();

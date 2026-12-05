@@ -36,6 +36,7 @@ translation** service in **Polylang Pro**.
   - [Translate a single post (AI)](#translate-a-single-post-ai)
   - [Bulk AI translation](#bulk-ai-translation)
   - [Bulk human translation](#bulk-human-translation)
+  - [Reviewed translation (AI + linguist)](#reviewed-translation-ai--linguist)
   - [The Orders page](#the-orders-page)
   - [YOOtheme pages](#yootheme-pages)
   - [Gravity Forms](#gravity-forms)
@@ -413,6 +414,37 @@ a Draft or Published, per your settings).
 > reachable), the order still goes through without it. The service is still in development;
 > heavier use may require a subscription.
 
+### Reviewed translation (AI + linguist)
+
+A **reviewed translation** is Supertext's AI translation, checked by a Supertext linguist
+before it comes back. It needs the Supertext AI service on the **platform API**
+(*Classic API* unticked, a workspace key starting with `st_live_`); with the Classic API the
+bulk action isn't offered. Users who can edit posts can order it.
+
+1. Select items in the **Posts**/**Pages** list (at most 50).
+2. Choose **Supertext Reviewed Translation** and the **target language**.
+3. Optionally type a **briefing** (what the text is for, terms to keep, tone). Without a
+   briefing the linguist **verifies** the AI translation; with one, they **optimise** it
+   for your briefing (Supertext's *Optimisation*, a different price).
+4. Next to **Apply** the plugin shows the **price**, the number of words, the service and
+   the expected delivery, e.g. *“48.00 CHF for 820 words (Verification), expected by
+   8 December 2026 14:00. Apply places the order.”* All selected posts go into one order per
+   source language (Supertext charges a minimum per order). Changing the selection, the
+   language or the briefing asks for a new price.
+5. Click **Apply** to order at that price. The price is valid for an hour.
+
+Posts already in the target language, with nothing to translate, or with a reviewed
+translation already on its way into that language are skipped (the price line says which).
+
+When the linguist is done, Supertext calls the site and the reviewed texts are written into
+the translations (created if missing, overwriting what's there; Draft or Published as set
+in *Translation status* on the Supertext settings page). This needs a site Supertext can reach over **https**; on a local
+or intranet site use **Update status** on the Orders page instead.
+
+The orders are listed under **Supertext → Orders → Reviewed translations** with posts,
+languages, service, price, status (*With the linguist*, *Written*, *Failed* with the reason)
+and the expected delivery.
+
 ### The Orders page
 
 **Supertext → Orders** lists every order placed from WordPress:
@@ -424,6 +456,9 @@ a Draft or Published, per your settings).
 - **Reset** (debug only) removes the per‑post lock so you can order that post again. It
   does **not** cancel the order at Supertext; a confirmation popup explains this.
 - A link to your full **Supertext orders** overview.
+- **Reviewed translations**: the [reviewed translations](#reviewed-translation-ai--linguist)
+  with their status, and **Update status**, which asks Supertext about the open ones and
+  writes the delivered ones.
 
 ![Supertext Orders page](images/orders.png)
 

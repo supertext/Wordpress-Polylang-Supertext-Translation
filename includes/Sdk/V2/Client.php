@@ -394,7 +394,7 @@ final class Client
         return self::fusedQuote($this->json('POST', 'translate/fused/text/quote', self::jsonBody(self::fusedPayload($text, $sourceLang, $targetLang, $politeness, $briefing)), 'application/json'));
     }
 
-    /** Orders a reviewed translation of a document (PDFs come back as DOCX). */
+    /** Orders a reviewed translation of a document; it comes back in its own format (HTML as HTML), a PDF as DOCX. */
     public function orderFusedFile(string $content, string $filename, string $sourceLang, string $targetLang, string $politeness = Politeness::DEFAULT, ?string $briefing = null, ?bool $useOcr = null): FusedOrder
     {
         [$body, $type] = self::fusedForm($content, $filename, $sourceLang, $targetLang, $politeness, $briefing, $useOcr);

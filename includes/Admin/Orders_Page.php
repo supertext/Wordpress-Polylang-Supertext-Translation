@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Supertext\Polylang\Human_Translation\Client as Human_Client;
 use Supertext\Polylang\Human_Translation\Orders;
+use Supertext\Polylang\Human_Translation\Reviews;
 
 /**
  * "Orders" submenu under Supertext: lists human-translation orders placed through
@@ -46,6 +47,24 @@ class Orders_Page {
 	const NOTICE_TRANSIENT = 'supertext_polylang_orders_notice';
 
 	/**
+	 * admin-post action: ask Supertext where the open reviewed translations are.
+	 *
+	 * @since 1.1.0
+	 * @var string
+	 */
+	const REVIEW_CHECK_ACTION = 'supertext_polylang_check_reviews';
+
+	/**
+	 * The page's address.
+	 *
+	 * @since 1.1.0
+	 * @return string
+	 */
+	public static function url(): string {
+		return admin_url( 'admin.php?page=' . self::SLUG );
+	}
+
+	/**
 	 * Registers hooks.
 	 *
 	 * @return void
@@ -54,6 +73,7 @@ class Orders_Page {
 		add_action( 'admin_menu', array( self::class, 'register_menu' ), 11 );
 		add_action( 'admin_post_' . self::CANCEL_ACTION, array( self::class, 'handle_cancel' ) );
 		add_action( 'admin_post_' . self::REFRESH_ACTION, array( self::class, 'handle_refresh' ) );
+		add_action( 'admin_post_' . self::REVIEW_CHECK_ACTION, array( self::class, 'handle_review_check' ) );
 	}
 
 	/**
@@ -130,6 +150,116 @@ class Orders_Page {
 		self::notice( 'success', sprintf( __( 'Refreshed %d order(s).', 'supertext-polylang' ), $updated ) );
 		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SLUG ) );
 		exit;
+	}
+
+	/**
+	 * Asks Supertext where the open reviewed translations are and writes delivered ones
+	 * (the fallback when Supertext can't call the site's webhook).
+	 *
+	 * @since 1.1.0
+	 * @return void
+	 */
+	public static function handle_review_check(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'supertext-polylang' ) );
+		}
+		check_admin_referer( self::REVIEW_CHECK_ACTION );
+
+		$written = 0;
+		$errors  = array();
+		foreach ( Reviews::all() as $record ) {
+			if ( Reviews::STATUS_IN_PROGRESS !== $record['status'] ) {
+				continue;
+			}
+			$after = Reviews::check( $record );
+			if ( is_wp_error( $after ) ) {
+				$errors[] = $after->get_error_message();
+			} elseif ( ! empty( $after['written_at'] ) ) {
+				++$written;
+			}
+		}
+		if ( array() !== $errors ) {
+			self::notice( 'error', implode( ' ', array_unique( $errors ) ) );
+		} else {
+			/* translators: %d: number of reviewed translations */
+			self::notice( 'success', sprintf( __( 'Reviewed translations written: %d.', 'supertext-polylang' ), $written ) );
+		}
+		wp_safe_redirect( self::url() . '#supertext-reviews' );
+		exit;
+	}
+
+	/**
+	 * Renders the reviewed translations.
+	 *
+	 * @since 1.1.0
+	 * @return void
+	 */
+	private static function render_reviews(): void {
+		$records = Reviews::all();
+		if ( array() === $records && ! Reviews::available() ) {
+			return;
+		}
+		$labels = array(
+			Reviews::STATUS_ORDERING    => __( 'Ordering', 'supertext-polylang' ),
+			Reviews::STATUS_IN_PROGRESS => __( 'With the linguist', 'supertext-polylang' ),
+			Reviews::STATUS_COMPLETED   => __( 'Written', 'supertext-polylang' ),
+			Reviews::STATUS_FAILED      => __( 'Failed', 'supertext-polylang' ),
+		);
+		?>
+		<h2 id="supertext-reviews"><?php esc_html_e( 'Reviewed translations', 'supertext-polylang' ); ?></h2>
+		<p class="description">
+			<?php esc_html_e( 'AI translations checked by a Supertext linguist. A delivered review is written into the translation automatically when Supertext can reach this site; otherwise use Update status.', 'supertext-polylang' ); ?>
+		</p>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin:8px 0;">
+			<input type="hidden" name="action" value="<?php echo esc_attr( self::REVIEW_CHECK_ACTION ); ?>" />
+			<?php wp_nonce_field( self::REVIEW_CHECK_ACTION ); ?>
+			<?php submit_button( __( 'Update status', 'supertext-polylang' ), 'secondary', 'submit', false ); ?>
+		</form>
+		<?php if ( array() === $records ) : ?>
+			<p><?php esc_html_e( 'No reviewed translations yet. Order one from the posts list: Bulk actions → Supertext Reviewed Translation.', 'supertext-polylang' ); ?></p>
+		<?php else : ?>
+			<table class="widefat striped">
+				<thead>
+					<tr>
+						<th><?php esc_html_e( 'Posts', 'supertext-polylang' ); ?></th>
+						<th><?php esc_html_e( 'Languages', 'supertext-polylang' ); ?></th>
+						<th><?php esc_html_e( 'Service', 'supertext-polylang' ); ?></th>
+						<th><?php esc_html_e( 'Price', 'supertext-polylang' ); ?></th>
+						<th><?php esc_html_e( 'Status', 'supertext-polylang' ); ?></th>
+						<th><?php esc_html_e( 'Ordered', 'supertext-polylang' ); ?></th>
+						<th><?php esc_html_e( 'Expected', 'supertext-polylang' ); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ( $records as $record ) : ?>
+						<tr>
+							<td>
+								<?php
+								$links = array();
+								foreach ( (array) $record['posts'] as $item ) {
+									$edit    = get_edit_post_link( (int) $item['post_id'] );
+									$links[] = $edit ? '<a href="' . esc_url( $edit ) . '">' . esc_html( (string) $item['title'] ) . '</a>' : esc_html( (string) $item['title'] );
+								}
+								echo implode( ', ', $links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+								?>
+							</td>
+							<td><?php echo esc_html( $record['source'] . ' → ' . $record['target'] ); ?></td>
+							<td><?php echo esc_html( (string) $record['service'] ); ?></td>
+							<td><?php echo esc_html( number_format_i18n( (float) $record['price'], 2 ) . ' ' . $record['currency'] ); ?></td>
+							<td>
+								<?php echo esc_html( $labels[ $record['status'] ] ?? (string) $record['status'] ); ?>
+								<?php if ( '' !== (string) $record['error'] ) : ?>
+									<br><span class="description"><?php echo esc_html( (string) $record['error'] ); ?></span>
+								<?php endif; ?>
+							</td>
+							<td><?php echo esc_html( wp_date( get_option( 'date_format' ), strtotime( (string) $record['created_at'] ) ) ); ?></td>
+							<td><?php echo '' !== (string) $record['due'] && empty( $record['written_at'] ) ? esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( (string) $record['due'] ) ) ) : '—'; ?></td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		<?php endif; ?>
+		<?php
 	}
 
 	/**
@@ -307,6 +437,7 @@ class Orders_Page {
 					</tbody>
 				</table>
 			<?php endif; ?>
+			<?php self::render_reviews(); ?>
 		</div>
 		<?php
 	}

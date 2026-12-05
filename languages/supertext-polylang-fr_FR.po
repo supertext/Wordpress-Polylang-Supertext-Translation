@@ -1115,3 +1115,102 @@ msgstr "Votre crédit Supertext est épuisé. Veuillez recharger votre compte Su
 
 msgid "Supertext refused the request. Check the Supertext language and the formality in the language mapping (Languages → Settings → Machine translation → Supertext)."
 msgstr "Supertext a refusé la requête. Vérifiez la langue Supertext et la formalité dans la correspondance des langues (Langues → Réglages → Traduction automatique → Supertext)."
+
+msgid "Reviewed translation needs the Supertext AI service with the platform API: untick Classic API in its settings and enter a workspace key."
+msgstr "La traduction révisée nécessite le service d’IA Supertext avec l’API de la plateforme : décochez « API classique » dans ses réglages et saisissez une clé d’espace de travail."
+
+msgid "Select at most %d posts for a reviewed translation."
+msgstr "Sélectionnez au plus %d articles pour une traduction révisée."
+
+msgid "Please select a target language."
+msgstr "Veuillez choisir une langue cible."
+
+msgid "%s: already in this language, skipped."
+msgstr "%s : déjà dans cette langue, ignoré."
+
+msgid "%s: a reviewed translation is already on its way."
+msgstr "%s : une traduction révisée est déjà en cours."
+
+msgid "%s: nothing to translate."
+msgstr "%s : rien à traduire."
+
+msgid "Supertext quoted different currencies; order the languages separately."
+msgstr "Supertext a indiqué des devises différentes ; commandez les langues séparément."
+
+msgid "The price is no longer valid. Get a new price."
+msgstr "Le prix n’est plus valable. Demandez un nouveau prix."
+
+msgid "Supertext could not complete the review."
+msgstr "Supertext n’a pas pu terminer la révision."
+
+msgid "%s: not in the reviewed file."
+msgstr "%s : absent du fichier révisé."
+
+msgid "%1$s for %2$s words (%3$s), expected by %4$s. Apply places the order."
+msgstr "%1$s pour %2$s mots (%3$s), prévu pour le %4$s. « Appliquer » passe la commande."
+
+msgid "Get a price first: select posts and a target language."
+msgstr "Demandez d’abord un prix : sélectionnez des articles et une langue cible."
+
+msgid "Supertext Reviewed Translation"
+msgstr "Supertext Traduction révisée"
+
+msgid "Briefing (optional)"
+msgstr "Briefing (facultatif)"
+
+msgid "Briefing (optional): with one, the linguist optimises the text"
+msgstr "Briefing (facultatif) : avec un briefing, le linguiste optimise le texte"
+
+msgid "Select a target language and at least one post."
+msgstr "Choisissez une langue cible et au moins un article."
+
+msgid "Wait for the price of the reviewed translation before you apply."
+msgstr "Attendez le prix de la traduction révisée avant d’appliquer."
+
+msgid "Reviewed translation ordered for %d post(s). The reviewed texts are written into the translations as soon as the linguist is done."
+msgstr "Traduction révisée commandée pour %d article(s). Les textes révisés sont écrits dans les traductions dès que le linguiste a terminé."
+
+msgid "Reviewed translations written: %d."
+msgstr "Traductions révisées écrites : %d."
+
+msgid "Ordering"
+msgstr "Commande en cours"
+
+msgid "With the linguist"
+msgstr "Chez le linguiste"
+
+msgid "Written"
+msgstr "Écrite"
+
+msgid "Failed"
+msgstr "Échec"
+
+msgid "Reviewed translations"
+msgstr "Traductions révisées"
+
+msgid "AI translations checked by a Supertext linguist. A delivered review is written into the translation automatically when Supertext can reach this site; otherwise use Update status."
+msgstr "Traductions IA vérifiées par un linguiste de Supertext. Une révision livrée est écrite automatiquement dans la traduction lorsque Supertext peut joindre ce site ; sinon, utilisez « Mettre à jour le statut »."
+
+msgid "Update status"
+msgstr "Mettre à jour le statut"
+
+msgid "No reviewed translations yet. Order one from the posts list: Bulk actions → Supertext Reviewed Translation."
+msgstr "Pas encore de traductions révisées. Commandez-en une depuis la liste des articles : Actions groupées → Supertext Traduction révisée."
+
+msgid "Posts"
+msgstr "Articles"
+
+msgid "Languages"
+msgstr "Langues"
+
+msgid "Service"
+msgstr "Service"
+
+msgid "Price"
+msgstr "Prix"
+
+msgid "Expected"
+msgstr "Prévu"
+
+msgid "Ordering your reviewed translation — please don't close this tab."
+msgstr "Commande de votre traduction révisée en cours — veuillez ne pas fermer cet onglet."

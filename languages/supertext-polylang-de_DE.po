@@ -1115,3 +1115,102 @@ msgstr "Ihr Supertext-Guthaben ist aufgebraucht. Bitte laden Sie Ihr Supertext-K
 
 msgid "Supertext refused the request. Check the Supertext language and the formality in the language mapping (Languages → Settings → Machine translation → Supertext)."
 msgstr "Supertext hat die Anfrage abgelehnt. Prüfen Sie die Supertext-Sprache und die Anrede in der Sprachzuordnung (Sprachen → Einstellungen → Maschinelle Übersetzung → Supertext)."
+
+msgid "Reviewed translation needs the Supertext AI service with the platform API: untick Classic API in its settings and enter a workspace key."
+msgstr "Die geprüfte Übersetzung benötigt den KI-Dienst von Supertext mit der Plattform-API: Deaktivieren Sie «Klassische API» in seinen Einstellungen und geben Sie einen Workspace-Schlüssel ein."
+
+msgid "Select at most %d posts for a reviewed translation."
+msgstr "Wählen Sie für eine geprüfte Übersetzung höchstens %d Beiträge aus."
+
+msgid "Please select a target language."
+msgstr "Bitte wählen Sie eine Zielsprache."
+
+msgid "%s: already in this language, skipped."
+msgstr "%s: bereits in dieser Sprache, übersprungen."
+
+msgid "%s: a reviewed translation is already on its way."
+msgstr "%s: Eine geprüfte Übersetzung ist bereits unterwegs."
+
+msgid "%s: nothing to translate."
+msgstr "%s: nichts zu übersetzen."
+
+msgid "Supertext quoted different currencies; order the languages separately."
+msgstr "Supertext hat verschiedene Währungen angegeben; bestellen Sie die Sprachen einzeln."
+
+msgid "The price is no longer valid. Get a new price."
+msgstr "Der Preis ist nicht mehr gültig. Holen Sie einen neuen Preis ein."
+
+msgid "Supertext could not complete the review."
+msgstr "Supertext konnte die Prüfung nicht abschliessen."
+
+msgid "%s: not in the reviewed file."
+msgstr "%s: nicht in der geprüften Datei."
+
+msgid "%1$s for %2$s words (%3$s), expected by %4$s. Apply places the order."
+msgstr "%1$s für %2$s Wörter (%3$s), voraussichtlich bis %4$s. «Übernehmen» gibt die Bestellung auf."
+
+msgid "Get a price first: select posts and a target language."
+msgstr "Holen Sie zuerst einen Preis ein: Wählen Sie Beiträge und eine Zielsprache aus."
+
+msgid "Supertext Reviewed Translation"
+msgstr "Supertext Geprüfte Übersetzung"
+
+msgid "Briefing (optional)"
+msgstr "Briefing (optional)"
+
+msgid "Briefing (optional): with one, the linguist optimises the text"
+msgstr "Briefing (optional): Damit optimiert die Fachperson den Text"
+
+msgid "Select a target language and at least one post."
+msgstr "Wählen Sie eine Zielsprache und mindestens einen Beitrag aus."
+
+msgid "Wait for the price of the reviewed translation before you apply."
+msgstr "Warten Sie auf den Preis der geprüften Übersetzung, bevor Sie übernehmen."
+
+msgid "Reviewed translation ordered for %d post(s). The reviewed texts are written into the translations as soon as the linguist is done."
+msgstr "Geprüfte Übersetzung für %d Beitrag/Beiträge bestellt. Die geprüften Texte werden in die Übersetzungen geschrieben, sobald die Fachperson fertig ist."
+
+msgid "Reviewed translations written: %d."
+msgstr "Geprüfte Übersetzungen geschrieben: %d."
+
+msgid "Ordering"
+msgstr "Wird bestellt"
+
+msgid "With the linguist"
+msgstr "Bei der Fachperson"
+
+msgid "Written"
+msgstr "Geschrieben"
+
+msgid "Failed"
+msgstr "Fehlgeschlagen"
+
+msgid "Reviewed translations"
+msgstr "Geprüfte Übersetzungen"
+
+msgid "AI translations checked by a Supertext linguist. A delivered review is written into the translation automatically when Supertext can reach this site; otherwise use Update status."
+msgstr "KI-Übersetzungen, geprüft von einer Fachperson von Supertext. Eine gelieferte Prüfung wird automatisch in die Übersetzung geschrieben, wenn Supertext diese Website erreichen kann; sonst verwenden Sie «Status aktualisieren»."
+
+msgid "Update status"
+msgstr "Status aktualisieren"
+
+msgid "No reviewed translations yet. Order one from the posts list: Bulk actions → Supertext Reviewed Translation."
+msgstr "Noch keine geprüften Übersetzungen. Bestellen Sie eine in der Beitragsliste: Mehrfachaktionen → Supertext Geprüfte Übersetzung."
+
+msgid "Posts"
+msgstr "Beiträge"
+
+msgid "Languages"
+msgstr "Sprachen"
+
+msgid "Service"
+msgstr "Dienst"
+
+msgid "Price"
+msgstr "Preis"
+
+msgid "Expected"
+msgstr "Voraussichtlich"
+
+msgid "Ordering your reviewed translation — please don't close this tab."
+msgstr "Ihre geprüfte Übersetzung wird bestellt – bitte schliessen Sie diesen Tab nicht."

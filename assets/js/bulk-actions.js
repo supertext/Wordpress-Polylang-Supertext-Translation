@@ -3,13 +3,14 @@
 
 	var ACTION_AI    = 'supertext_ai_translation';
 	var ACTION_HUMAN = 'supertext_human_translation';
+	var ACTION_REVIEW = 'supertext_reviewed_translation';
 
 	var cfg = window.SupertextBulk || {};
 	var quoteXhr = null;
 	var quoteTimer = null;
 
 	function isSupertextAction( val ) {
-		return val === ACTION_AI || val === ACTION_HUMAN;
+		return val === ACTION_AI || val === ACTION_HUMAN || val === ACTION_REVIEW;
 	}
 
 	// Returns the selected Supertext action from either bulk-action dropdown, or ''.
@@ -32,8 +33,9 @@
 		// Translation type + delivery only apply to Human translation.
 		$( '#supertext-service-picker' ).toggle( action === ACTION_HUMAN );
 		$( '#supertext-express-picker' ).toggle( action === ACTION_HUMAN );
-		$( '#supertext-quote-status' ).toggle( action === ACTION_HUMAN );
-		if ( action === ACTION_HUMAN ) {
+		$( '#supertext-review-picker' ).toggle( action === ACTION_REVIEW );
+		$( '#supertext-quote-status' ).toggle( action === ACTION_HUMAN || action === ACTION_REVIEW );
+		if ( action === ACTION_HUMAN || action === ACTION_REVIEW ) {
 			scheduleQuote();
 		}
 	}
@@ -48,10 +50,11 @@
 	// the picker <select> values are still included in the submission.
 	function showSubmitting( action ) {
 		var human = action === ACTION_HUMAN;
+		var msg = action === ACTION_REVIEW ? cfg.i18n.submittingMsgReview : ( human ? cfg.i18n.submittingMsgHuman : cfg.i18n.submittingMsgAi );
 
 		$( '#doaction, #doaction2' )
 			.prop( 'disabled', true )
-			.val( human ? cfg.i18n.submittingBtnHuman : cfg.i18n.submittingBtnAi );
+			.val( human || action === ACTION_REVIEW ? cfg.i18n.submittingBtnHuman : cfg.i18n.submittingBtnAi );
 
 		if ( $( '#supertext-submitting-overlay' ).length ) {
 			return;
@@ -59,7 +62,7 @@
 
 		var $box = $( '<div class="supertext-submitting-box"></div>' )
 			.append( '<div class="supertext-submitting-spinner" aria-hidden="true"></div>' )
-			.append( $( '<p></p>' ).text( human ? cfg.i18n.submittingMsgHuman : cfg.i18n.submittingMsgAi ) );
+			.append( $( '<p></p>' ).text( msg ) );
 
 		$( '<div id="supertext-submitting-overlay" role="status" aria-live="polite"></div>' )
 			.append( $box )
@@ -81,6 +84,12 @@
 			e.preventDefault();
 			$( '#supertext-service-picker' ).show();
 			flag( '#supertext_service_id' );
+			return;
+		}
+		if ( action === ACTION_REVIEW && ! $( '#supertext_review_token' ).val() ) {
+			e.preventDefault();
+			status( cfg.i18n.reviewNoPrice );
+			scheduleQuote();
 			return;
 		}
 		if ( action === ACTION_HUMAN && ! $( '#supertext_express' ).val() ) {
@@ -163,7 +172,55 @@
 		status( ( data.warnings && data.warnings.length ) ? data.warnings.join( ' ' ) : '' );
 	}
 
+	// Reviewed translation: one price for the selection; the token orders exactly it.
+	function fetchReviewQuote() {
+		var lang = $( '#supertext_target_lang' ).val();
+		var ids  = selectedPostIds();
+
+		$( '#supertext_review_token' ).val( '' );
+		if ( ! lang || ! ids.length ) {
+			status( '' );
+			return;
+		}
+		if ( quoteXhr ) {
+			quoteXhr.abort();
+		}
+		status( cfg.i18n.quoting );
+
+		quoteXhr = $.post( cfg.ajaxUrl, {
+			action: cfg.reviewQuoteAction,
+			nonce: cfg.reviewQuoteNonce,
+			target_lang: lang,
+			briefing: $( '#supertext_review_briefing' ).val(),
+			post_ids: ids
+		} ).done( function ( res ) {
+			if ( res && res.success ) {
+				var d = res.data;
+				$( '#supertext_review_token' ).val( d.token );
+				var text = cfg.i18n.reviewPrice
+					.replace( '%1$s', d.priceLabel )
+					.replace( '%2$s', d.words )
+					.replace( '%3$s', d.service )
+					.replace( '%4$s', d.dueLabel );
+				if ( d.skipped && d.skipped.length ) {
+					text += ' ' + d.skipped.join( ' ' );
+				}
+				status( text );
+			} else {
+				status( ( res && res.data && res.data.message ) || cfg.i18n.quoteFail );
+			}
+		} ).fail( function ( xhr, textStatus ) {
+			if ( textStatus !== 'abort' ) {
+				status( cfg.i18n.quoteFail );
+			}
+		} );
+	}
+
 	function fetchQuote() {
+		if ( activeAction() === ACTION_REVIEW ) {
+			fetchReviewQuote();
+			return;
+		}
 		if ( activeAction() !== ACTION_HUMAN ) {
 			return;
 		}
@@ -230,10 +287,17 @@
 		$( '#supertext-lang-picker' ).insertBefore( '#doaction' ).css( 'margin-right', '4px' );
 		$( '#supertext-service-picker' ).insertBefore( '#doaction' ).css( 'margin-right', '4px' );
 		$( '#supertext-express-picker' ).insertBefore( '#doaction' ).css( 'margin-right', '4px' );
+		$( '#supertext-review-picker' ).insertBefore( '#doaction' ).css( 'margin-right', '4px' );
 		$( '<span id="supertext-quote-status" style="display:none;margin-left:8px;color:#1d2327;font-style:italic;vertical-align:middle;"></span>' ).insertAfter( '#doaction' );
 
 		$( '#bulk-action-selector-top, #bulk-action-selector-bottom' ).on( 'change', updatePickerVisibility );
 		$( '#supertext_target_lang, #supertext_service_id' ).on( 'change', scheduleQuote );
+		// Typing a briefing changes the service (Optimisation instead of Verification): new price.
+		$( '#supertext_review_briefing' ).on( 'input', function () {
+			$( '#supertext_review_token' ).val( '' );
+			clearTimeout( quoteTimer );
+			quoteTimer = setTimeout( fetchQuote, 800 );
+		} );
 		// Selection changes (row checkboxes + the header "select all") re-quote.
 		$( document ).on( 'change', '#the-list input[name="post[]"], #cb-select-all-1, #cb-select-all-2', scheduleQuote );
 		$( '#posts-filter' ).on( 'submit', onSubmit );

@@ -194,6 +194,44 @@ off, the default is the review service, saved values are booleans).
 Known limitations: corrections reach WordPress only with the next translation (no push); the
 review service only works with live keys.
 
+## Reviewed translation (AI + linguist, platform API)
+
+Supertext's *fused* service on the platform API (API v2): the AI translation, checked by a
+linguist. A briefing orders *Optimisation*, none *Verification*; the API has no other
+service switch. Offered only when the AI service uses the platform API
+(`Machine_Translation\Client::is_platform()`: *Classic API* unticked and a key) and to users
+with `edit_posts` (`Reviews::CAPABILITY`); it uses the same workspace key
+(`Client::platform_sdk()`).
+
+- **File:** `Human_Translation\Review_File` (no WordPress, unit-tested in
+  `ReviewFileTest`). The selected posts' strings come from `Content::collect()` (the same
+  units as a human-translation order) and go into one HTML file per source language, one
+  `<div data-pll-id>` per string with the id `base64("<post id>\n<context>")`;
+  `Writeback::parse_html()` + `Review_File::split()` read the reviewed file back.
+- **Quote and order** (`Human_Translation\Reviews`): the bulk action
+  `supertext_reviewed_translation` asks for a price over AJAX
+  (`supertext_polylang_review_quote` → `Reviews::quote()` → `quoteFusedFile` per file). The
+  files wait in the transient `supertext_polylang_review_quote_<token>` (1 hour, for that
+  user); *Apply* sends the token and `Reviews::place()` deletes it first (one order per
+  quote) and orders each file (`orderFusedFile`). Records live in the option
+  `supertext_polylang_reviews` (not autoloaded); post meta `_supertext_review_<lang>` holds the
+  open review per post and language, so it isn't ordered twice. At most 50 posts per order.
+- **Webhook:** after an order, `Reviews::ensure_webhook()` registers Supertext's webhook
+  (`translation.fused_file.completed` / `.failed`) at `/wp-json/supertext-polylang/v1/review-webhook`
+  once per address and key (tag: a SHA-256 prefix of the key), only for public https
+  addresses (`Review_File::is_public_url()`). The secret is stored in the option
+  `supertext_polylang_review_webhook`, encrypted with AES-256-GCM under a key derived from
+  `wp_salt( 'auth' )`. The route verifies the Standard Webhooks signature with the SDK's
+  `Webhooks::verify()` (WordPress turns `webhook-id` into `webhook_id`:
+  `Review_File::headers()` turns it back) and only schedules `supertext_polylang_check_review`
+  (WP-Cron) for the review it names; nothing from the call is written.
+- **Check and write-back:** `Reviews::check()` asks `getFusedFileStatus`; on `completed` it
+  downloads the file and writes it once through `Writeback::save_map()` (the human-translation
+  path: creates the translation if missing, overwrites), then applies *Translation status*.
+  No polling: reviews take hours. Without the webhook, **Update status** on the Orders page
+  (`admin_post_supertext_polylang_check_reviews`) checks every open review.
+- Not in the live E2E run (paid).
+
 ## Translation files: export for translation / import translation
 
 Besides AI and human translation, editors can export a post or page as a file, have it translated elsewhere and

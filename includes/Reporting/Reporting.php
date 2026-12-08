@@ -24,7 +24,7 @@ use Supertext\Polylang\Sdk\V2\Protocol as ProtocolV2;
 
 /**
  * Version reports to the Supertext Commando Center, the automatic API key check
- * and the ping (Commando-Center-Supertext-Translation → docs/DEVELOPER.md →
+ * and the ping (PluginHealth-Supertext-Translation → docs/DEVELOPER.md →
  * Report protocol). The plugin has two Supertext keys, reported by name: the AI
  * translation API key (KEY_AI, checked with the SDK's checkApiKey()) and the
  * account email with the Order API Key of professional orders (KEY_ORDERS, checked

@@ -267,7 +267,7 @@ from a live site with Polylang Pro.
 
 ## Commando Center: version reports, API key check, ping
 
-Protocol: [Commando-Center-Supertext-Translation](https://github.com/supertext/Commando-Center-Supertext-Translation)
+Protocol: [PluginHealth-Supertext-Translation](https://github.com/supertext/PluginHealth-Supertext-Translation)
 → `docs/DEVELOPER.md` → *Report protocol*. [Supertext Plugin Health](#supertext-plugin-health)'s
 `InstallationReporter`, `reportsEnabled()` and `pingResponse()` implement it, with the SDK's
 `checkApiKey()` and `apiKeyFingerprint()` as its key checker and `Supertext::SDK_VERSION` as
@@ -348,14 +348,14 @@ gives it what WordPress knows and wires the hooks.
 
 ### Supertext Plugin Health
 
-[Supertext Plugin Health](https://github.com/supertext/Commando-Center-Supertext-Translation/tree/main/plugin-health)
+[Supertext Plugin Health](https://github.com/supertext/PluginHealth-Supertext-Translation/tree/main/plugin-health)
 (in the Commando Center's repository, `plugin-health/`) is the dependency-free library every
 Supertext plugin uses for the version reports, the report of the API key check's result and the
 answer of the ping endpoint; the key check itself is the SDK's. The plugin ships its PHP part in
 `includes/PluginHealth/` (namespace `Supertext\Polylang\PluginHealth` instead of
 `Supertext\PluginHealth`, loaded by the plugin's own autoloader and checked by PHPStan like
 `includes/Sdk/`); `COMMIT` and `VERSION` there name the revision. **Never edit
-`includes/PluginHealth/`**: fix it in Commando-Center-Supertext-Translation/plugin-health, then
+`includes/PluginHealth/`**: fix it in PluginHealth-Supertext-Translation/plugin-health, then
 run `scripts/vendor-plugin-health.sh <tag>` (e.g. `plugin-health-v0.3.0`; default `main`;
 `PLUGIN_HEALTH_DIR=/path/to/clone` uses a local clone as it is).
 

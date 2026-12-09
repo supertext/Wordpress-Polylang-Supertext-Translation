@@ -1,5 +1,7 @@
 # Supertext for Polylang
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17918/badge)](https://www.bestpractices.dev/projects/17918)
+
 Adds **Supertext** as a native machine-translation service in **Polylang Pro**, so it
 appears in *Languages → Settings → Machine Translation* right next to DeepL. Content is
 translated directly through Supertext — **no DeepL proxy required**. It also adds
@@ -675,3 +677,5 @@ Supertext offers AI and professional translation plugins for these systems:
 ## Support
 
 Questions, problems or ideas? Use the [Supertext support form](https://integrations.supertext.com/en/support?platform=wordpress): describe what happened and you get an answer by email, in your language. Requests are tracked as issues in this repository, without your name and email address. Developers are welcome to open issues and pull requests here directly. Security issues: see [SECURITY.md](SECURITY.md).
+
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).

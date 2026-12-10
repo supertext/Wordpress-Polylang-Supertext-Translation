@@ -76,9 +76,15 @@ class Wp_Http_Transport implements HttpTransport {
 			$this->debug_log( sprintf( '%s %s -> HTTP %d | %s', $request->method, $request->url, $status, substr( $body, 0, 1000 ) ) );
 		}
 
+		// WordPress returns the headers as a CaseInsensitiveDictionary: an (array) cast would give its
+		// internal properties, not the headers.
+		$headers = wp_remote_retrieve_headers( $response );
+		if ( is_object( $headers ) && method_exists( $headers, 'getAll' ) ) {
+			$headers = $headers->getAll();
+		}
 		$out = array();
-		foreach ( (array) wp_remote_retrieve_headers( $response ) as $name => $value ) {
-			$out[ strtolower( (string) $name ) ] = is_array( $value ) ? implode( ', ', $value ) : (string) $value;
+		foreach ( is_array( $headers ) ? $headers : array() as $name => $value ) {
+			$out[ strtolower( (string) $name ) ] = is_array( $value ) ? implode( ', ', array_map( 'strval', array_filter( $value, 'is_scalar' ) ) ) : (string) $value;
 		}
 
 		return new HttpResponse( $status, $body, $out );

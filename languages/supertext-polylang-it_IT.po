@@ -1214,3 +1214,6 @@ msgstr "Previsto"
 
 msgid "Ordering your reviewed translation — please don't close this tab."
 msgstr "Ordine della Sua traduzione revisionata in corso — non chiuda questa scheda."
+
+msgid "Result:"
+msgstr "Risultato:"

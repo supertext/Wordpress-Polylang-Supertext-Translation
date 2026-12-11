@@ -1155,11 +1155,11 @@ msgstr "Demandez d’abord un prix : sélectionnez des articles et une langue ci
 msgid "Supertext Expert Review"
 msgstr "Supertext Relecture experte"
 
-msgid "Briefing (optional)"
-msgstr "Briefing (facultatif)"
+msgid "Briefing"
+msgstr "Briefing"
 
-msgid "Briefing (optional): with one, the expert optimises the text"
-msgstr "Briefing (facultatif) : avec un briefing, le linguiste optimise le texte"
+msgid "Brief your reviewer on your tone, audience or brand voice"
+msgstr "Indiquez au relecteur le ton, le public cible ou la voix de votre marque"
 
 msgid "Select a target language and at least one post."
 msgstr "Choisissez une langue cible et au moins un article."
@@ -1220,3 +1220,15 @@ msgstr "Résultat :"
 
 msgid "A Supertext expert checks and corrects your translation"
 msgstr "Un ou une linguiste de Supertext vérifie et corrige votre traduction"
+
+msgid "Optimise your review"
+msgstr "Optimiser votre relecture"
+
+msgid "A more detailed review with stylistic fixes."
+msgstr "Une relecture plus approfondie avec des corrections stylistiques."
+
+msgid "Expert review"
+msgstr "Relecture experte"
+
+msgid "Expert review, optimised"
+msgstr "Relecture experte, optimisée"

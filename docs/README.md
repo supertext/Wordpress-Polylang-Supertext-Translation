@@ -431,14 +431,15 @@ bulk action isn't offered. Users who can edit posts can order it.
 
 1. Select items in the **Posts**/**Pages** list (at most 50).
 2. Choose **Supertext Expert Review** and the **target language**.
-3. Optionally type a **briefing** (what the text is for, terms to keep, tone). Without a
-   briefing the expert **checks and corrects** the AI translation; with one, they **optimise** it
-   for your briefing (Supertext's *Optimisation*, a different price).
+3. Optionally tick **Optimise your review** for a more detailed review with stylistic fixes
+   (Supertext's *Optimisation*, a different price) and brief your reviewer on your tone, audience
+   or brand voice in the box that appears. Unticked, the expert **checks and corrects** the AI
+   translation (*Verification*).
 4. Next to **Apply** the plugin shows the **price**, the number of words, the service and
-   the expected delivery, e.g. *“48.00 CHF for 820 words (Verification), expected by
+   the expected delivery, e.g. *“48.00 CHF for 820 words (Expert review), expected by
    8 December 2026 14:00. Apply places the order.”* All selected posts go into one order per
    source language (Supertext charges a minimum per order). Changing the selection, the
-   language or the briefing asks for a new price.
+   language, *Optimise your review* or the briefing asks for a new price.
 5. Click **Apply** to order at that price. The price is valid for an hour.
 
 Posts already in the target language, with nothing to translate, or with a reviewed

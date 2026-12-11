@@ -172,7 +172,7 @@
 		status( ( data.warnings && data.warnings.length ) ? data.warnings.join( ' ' ) : '' );
 	}
 
-	// Reviewed translation: one price for the selection; the token orders exactly it.
+	// Expert review: one price for the selection; the token orders exactly it.
 	function fetchReviewQuote() {
 		var lang = $( '#supertext_target_lang' ).val();
 		var ids  = selectedPostIds();
@@ -191,7 +191,7 @@
 			action: cfg.reviewQuoteAction,
 			nonce: cfg.reviewQuoteNonce,
 			target_lang: lang,
-			briefing: $( '#supertext_review_briefing' ).val(),
+			briefing: $( '#supertext_review_optimise' ).is( ':checked' ) ? $( '#supertext_review_briefing' ).val() : '',
 			post_ids: ids
 		} ).done( function ( res ) {
 			if ( res && res.success ) {
@@ -292,7 +292,17 @@
 
 		$( '#bulk-action-selector-top, #bulk-action-selector-bottom' ).on( 'change', updatePickerVisibility );
 		$( '#supertext_target_lang, #supertext_service_id' ).on( 'change', scheduleQuote );
-		// Typing a briefing changes the service (Optimisation instead of Verification): new price.
+		// Optimise your review (Supertext's Optimisation): shows the briefing and asks for a new price.
+		$( '#supertext_review_optimise' ).on( 'change', function () {
+			$( '#supertext_review_briefing' ).toggle( this.checked );
+			if ( this.checked ) {
+				$( '#supertext_review_briefing' ).trigger( 'focus' );
+			}
+			$( '#supertext_review_token' ).val( '' );
+			clearTimeout( quoteTimer );
+			quoteTimer = setTimeout( fetchQuote, 300 );
+		} );
+		// Typing a briefing changes the price: new quote.
 		$( '#supertext_review_briefing' ).on( 'input', function () {
 			$( '#supertext_review_token' ).val( '' );
 			clearTimeout( quoteTimer );

@@ -209,8 +209,9 @@ class Bulk_Actions {
 		</span>
 		<span id="supertext-review-picker" style="display:none;">
 			<span class="description"><?php esc_html_e( 'A Supertext expert checks and corrects your translation', 'supertext-polylang' ); ?></span>
-			<label for="supertext_review_briefing" class="screen-reader-text"><?php esc_html_e( 'Briefing (optional)', 'supertext-polylang' ); ?></label>
-			<input type="text" name="supertext_review_briefing" id="supertext_review_briefing" maxlength="<?php echo esc_attr( (string) \Supertext\Polylang\Human_Translation\Review_File::MAX_BRIEFING ); ?>" placeholder="<?php esc_attr_e( 'Briefing (optional): with one, the expert optimises the text', 'supertext-polylang' ); ?>" style="width:22em;">
+			<label for="supertext_review_optimise" title="<?php esc_attr_e( 'A more detailed review with stylistic fixes.', 'supertext-polylang' ); ?>" style="margin:0 6px;"><input type="checkbox" name="supertext_review_optimise" id="supertext_review_optimise" value="1"> <?php esc_html_e( 'Optimise your review', 'supertext-polylang' ); ?></label>
+			<label for="supertext_review_briefing" class="screen-reader-text"><?php esc_html_e( 'Briefing', 'supertext-polylang' ); ?></label>
+			<input type="text" name="supertext_review_briefing" id="supertext_review_briefing" maxlength="<?php echo esc_attr( (string) \Supertext\Polylang\Human_Translation\Review_File::MAX_BRIEFING ); ?>" placeholder="<?php esc_attr_e( 'Brief your reviewer on your tone, audience or brand voice', 'supertext-polylang' ); ?>" style="width:24em;display:none;">
 			<input type="hidden" name="supertext_review_token" id="supertext_review_token" value="">
 		</span>
 		<?php
@@ -864,7 +865,8 @@ class Bulk_Actions {
 		}
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- WordPress checked the bulk-action nonce.
 		$token    = sanitize_text_field( wp_unslash( $_REQUEST['supertext_review_token'] ?? '' ) );
-		$briefing = sanitize_textarea_field( wp_unslash( $_REQUEST['supertext_review_briefing'] ?? '' ) );
+		// Only with *Optimise your review* ticked is the briefing sent (Supertext's Optimisation).
+		$briefing = empty( $_REQUEST['supertext_review_optimise'] ) ? '' : sanitize_textarea_field( wp_unslash( $_REQUEST['supertext_review_briefing'] ?? '' ) );
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 		if ( '' === $token ) {
 			return add_query_arg( 'supertext_error', 'review_no_quote', $redirect_url );
@@ -911,6 +913,7 @@ class Bulk_Actions {
 		}
 		$quote['dueLabel'] = wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $quote['due'] ) );
 		$quote['priceLabel'] = number_format_i18n( $quote['price'], 2 ) . ' ' . $quote['currency'];
+		$quote['service']    = '' === trim( $briefing ) ? __( 'Expert review', 'supertext-polylang' ) : __( 'Expert review, optimised', 'supertext-polylang' );
 		wp_send_json_success( $quote );
 	}
 

@@ -62,6 +62,27 @@ class Callback {
 	const LOG_MAX = 1;
 
 	/**
+	 * What the writers reported while handling the current callback.
+	 *
+	 * @var string[]
+	 */
+	private static $notes = array();
+
+	/**
+	 * Records a line about what happened to the current callback: it goes back to Supertext
+	 * in the response (`result`) and onto the Debug page, so a write-back that stopped
+	 * says why without WP_DEBUG.
+	 *
+	 * @since 1.8.1
+	 *
+	 * @param string $message What happened.
+	 * @return void
+	 */
+	public static function note( string $message ): void {
+		self::$notes[] = $message;
+	}
+
+	/**
 	 * Registers the REST route.
 	 *
 	 * @return void
@@ -164,7 +185,10 @@ class Callback {
 		 * @param mixed  $body      The raw decoded request body.
 		 * @param string $type      The entity type ('post' or 'gf').
 		 */
+		self::$notes = array();
 		do_action( 'supertext_polylang_order_completed', $order_ids, $context['id'], $context['lang'], $body, $context['type'] );
+
+		self::record_result( self::$notes );
 
 		return new WP_REST_Response(
 			array(
@@ -173,9 +197,25 @@ class Callback {
 				'id'       => $context['id'],
 				'lang'     => $context['lang'],
 				'received' => $order_ids,
+				'result'   => self::$notes,
 			),
 			200
 		);
+	}
+
+	/**
+	 * Adds what the writers reported to the most recent log entry.
+	 *
+	 * @param string[] $notes What happened.
+	 * @return void
+	 */
+	private static function record_result( array $notes ): void {
+		$log = self::get_log();
+		if ( empty( $log ) ) {
+			return;
+		}
+		$log[0]['result'] = $notes;
+		update_option( self::LOG_OPTION, $log, false );
 	}
 
 	/**

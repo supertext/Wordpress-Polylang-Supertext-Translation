@@ -624,6 +624,9 @@ class Page {
 						<?php echo esc_html( (string) ( $entry['content_type'] ?? '' ) ); ?>
 					</p>
 					<pre style="white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;margin:0;"><?php echo esc_html( self::pretty_json( (string) ( $entry['body'] ?? '' ) ) ); ?></pre>
+					<?php if ( ! empty( $entry['result'] ) && is_array( $entry['result'] ) ) : ?>
+						<p style="margin:6px 0 0;"><strong><?php esc_html_e( 'Result:', 'supertext-polylang' ); ?></strong> <?php echo esc_html( implode( ' · ', array_map( 'strval', $entry['result'] ) ) ); ?></p>
+					<?php endif; ?>
 				</div>
 			<?php endforeach; ?>
 

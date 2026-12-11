@@ -287,12 +287,13 @@ class Writeback {
 	}
 
 	/**
-	 * Logs a diagnostic line when WP_DEBUG is on.
+	 * Reports a diagnostic line to the callback's result, and logs it when WP_DEBUG is on.
 	 *
 	 * @param string $message The message.
 	 * @return void
 	 */
 	private static function debug_log( string $message ): void {
+		Callback::note( $message );
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 			error_log( '[supertext-polylang][writeback] ' . $message ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		}

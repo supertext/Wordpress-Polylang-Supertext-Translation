@@ -146,12 +146,12 @@ final class Reviews {
 	 */
 	public static function quote( array $post_ids, string $target_slug, ?string $briefing, int $user_id ) {
 		if ( ! self::available() ) {
-			return new WP_Error( 'supertext_review_unavailable', __( 'Reviewed translation needs the Supertext AI service with the platform API: untick Classic API in its settings and enter a workspace key.', 'supertext-polylang' ) );
+			return new WP_Error( 'supertext_review_unavailable', __( 'Expert review needs the Supertext AI service with the platform API: untick Classic API in its settings and enter a workspace key.', 'supertext-polylang' ) );
 		}
 		$post_ids = array_values( array_unique( array_filter( array_map( 'intval', $post_ids ) ) ) );
 		if ( count( $post_ids ) > self::MAX_ITEMS ) {
 			/* translators: %d: maximum number of posts */
-			return new WP_Error( 'supertext_review_too_many', sprintf( __( 'Select at most %d posts for a reviewed translation.', 'supertext-polylang' ), self::MAX_ITEMS ) );
+			return new WP_Error( 'supertext_review_too_many', sprintf( __( 'Select at most %d posts for an expert review.', 'supertext-polylang' ), self::MAX_ITEMS ) );
 		}
 		$model  = PLL()->model;
 		$target = $model->get_language( $target_slug );
@@ -176,7 +176,7 @@ final class Reviews {
 			}
 			if ( self::open_review( $post_id, $target->slug ) ) {
 				/* translators: %s: post title */
-				$skipped[] = sprintf( __( '%s: a reviewed translation is already on its way.', 'supertext-polylang' ), $title );
+				$skipped[] = sprintf( __( '%s: an expert review is already on its way.', 'supertext-polylang' ), $title );
 				continue;
 			}
 			$entries = Content::collect( $post, $target, $model );
@@ -505,7 +505,7 @@ final class Reviews {
 			}
 			if ( empty( $posts[ $post->ID ] ) ) {
 				/* translators: %s: post title */
-				$errors[] = sprintf( __( '%s: not in the reviewed file.', 'supertext-polylang' ), (string) $item['title'] );
+				$errors[] = sprintf( __( '%s: not in the corrected file.', 'supertext-polylang' ), (string) $item['title'] );
 				continue;
 			}
 			$saved = Writeback::save_map( $post, $target, $posts[ $post->ID ] );

@@ -1116,11 +1116,11 @@ msgstr "Il Suo credito Supertext è esaurito. Ricarichi il Suo account Supertext
 msgid "Supertext refused the request. Check the Supertext language and the formality in the language mapping (Languages → Settings → Machine translation → Supertext)."
 msgstr "Supertext ha rifiutato la richiesta. Verifichi la lingua Supertext e la formalità nella mappatura delle lingue (Lingue → Impostazioni → Traduzione automatica → Supertext)."
 
-msgid "Reviewed translation needs the Supertext AI service with the platform API: untick Classic API in its settings and enter a workspace key."
-msgstr "La traduzione revisionata richiede il servizio IA di Supertext con l’API della piattaforma: deselezioni «API classica» nelle sue impostazioni e inserisca una chiave del workspace."
+msgid "Expert review needs the Supertext AI service with the platform API: untick Classic API in its settings and enter a workspace key."
+msgstr "La revisione esperta richiede il servizio IA di Supertext con l’API della piattaforma: deselezioni «API classica» nelle sue impostazioni e inserisca una chiave di workspace."
 
-msgid "Select at most %d posts for a reviewed translation."
-msgstr "Selezioni al massimo %d articoli per una traduzione revisionata."
+msgid "Select at most %d posts for an expert review."
+msgstr "Selezioni al massimo %d articoli per una revisione esperta."
 
 msgid "Please select a target language."
 msgstr "Selezioni una lingua di destinazione."
@@ -1128,8 +1128,8 @@ msgstr "Selezioni una lingua di destinazione."
 msgid "%s: already in this language, skipped."
 msgstr "%s: già in questa lingua, saltato."
 
-msgid "%s: a reviewed translation is already on its way."
-msgstr "%s: una traduzione revisionata è già in corso."
+msgid "%s: an expert review is already on its way."
+msgstr "%s: una revisione esperta è già in corso."
 
 msgid "%s: nothing to translate."
 msgstr "%s: niente da tradurre."
@@ -1143,8 +1143,8 @@ msgstr "Il prezzo non è più valido. Richieda un nuovo prezzo."
 msgid "Supertext could not complete the review."
 msgstr "Supertext non ha potuto completare la revisione."
 
-msgid "%s: not in the reviewed file."
-msgstr "%s: non presente nel file revisionato."
+msgid "%s: not in the corrected file."
+msgstr "%s: non presente nel file corretto."
 
 msgid "%1$s for %2$s words (%3$s), expected by %4$s. Apply places the order."
 msgstr "%1$s per %2$s parole (%3$s), prevista entro %4$s. «Applica» effettua l’ordine."
@@ -1152,31 +1152,31 @@ msgstr "%1$s per %2$s parole (%3$s), prevista entro %4$s. «Applica» effettua l
 msgid "Get a price first: select posts and a target language."
 msgstr "Richieda prima un prezzo: selezioni gli articoli e una lingua di destinazione."
 
-msgid "Supertext Reviewed Translation"
-msgstr "Supertext Traduzione revisionata"
+msgid "Supertext Expert Review"
+msgstr "Supertext Revisione esperta"
 
 msgid "Briefing (optional)"
 msgstr "Briefing (facoltativo)"
 
-msgid "Briefing (optional): with one, the linguist optimises the text"
+msgid "Briefing (optional): with one, the expert optimises the text"
 msgstr "Briefing (facoltativo): con un briefing, il linguista ottimizza il testo"
 
 msgid "Select a target language and at least one post."
 msgstr "Selezioni una lingua di destinazione e almeno un articolo."
 
-msgid "Wait for the price of the reviewed translation before you apply."
-msgstr "Attenda il prezzo della traduzione revisionata prima di applicare."
+msgid "Wait for the price of the expert review before you apply."
+msgstr "Attenda il prezzo della revisione esperta prima di applicare."
 
-msgid "Reviewed translation ordered for %d post(s). The reviewed texts are written into the translations as soon as the linguist is done."
-msgstr "Traduzione revisionata ordinata per %d articolo/i. I testi revisionati vengono scritti nelle traduzioni non appena il linguista ha finito."
+msgid "Expert review ordered for %d post(s). The corrected texts are written into the translations as soon as the expert is done."
+msgstr "Revisione esperta ordinata per %d articolo/i. I testi corretti vengono scritti nelle traduzioni non appena il linguista ha finito."
 
-msgid "Reviewed translations written: %d."
-msgstr "Traduzioni revisionate scritte: %d."
+msgid "Expert reviews written: %d."
+msgstr "Revisioni esperte scritte: %d."
 
 msgid "Ordering"
 msgstr "Ordine in corso"
 
-msgid "With the linguist"
+msgid "With the expert"
 msgstr "Presso il linguista"
 
 msgid "Written"
@@ -1185,17 +1185,17 @@ msgstr "Scritta"
 msgid "Failed"
 msgstr "Non riuscita"
 
-msgid "Reviewed translations"
-msgstr "Traduzioni revisionate"
+msgid "Expert reviews"
+msgstr "Revisioni esperte"
 
-msgid "AI translations checked by a Supertext linguist. A delivered review is written into the translation automatically when Supertext can reach this site; otherwise use Update status."
-msgstr "Traduzioni IA verificate da un linguista di Supertext. Una revisione consegnata viene scritta automaticamente nella traduzione quando Supertext può raggiungere questo sito; altrimenti usi «Aggiorna stato»."
+msgid "AI translations checked and corrected by a Supertext expert. A delivered review is written into the translation automatically when Supertext can reach this site; otherwise use Update status."
+msgstr "Traduzioni IA controllate e corrette da un linguista di Supertext. Una revisione consegnata viene scritta automaticamente nella traduzione quando Supertext può raggiungere questo sito; altrimenti usi «Aggiorna stato»."
 
 msgid "Update status"
 msgstr "Aggiorna stato"
 
-msgid "No reviewed translations yet. Order one from the posts list: Bulk actions → Supertext Reviewed Translation."
-msgstr "Nessuna traduzione revisionata finora. La ordini dall’elenco degli articoli: Azioni di gruppo → Supertext Traduzione revisionata."
+msgid "No expert reviews yet. Order one from the posts list: Bulk actions → Supertext Expert Review."
+msgstr "Nessuna revisione esperta finora. La ordini dall’elenco degli articoli: Azioni di gruppo → Supertext Revisione esperta."
 
 msgid "Posts"
 msgstr "Articoli"
@@ -1212,8 +1212,11 @@ msgstr "Prezzo"
 msgid "Expected"
 msgstr "Previsto"
 
-msgid "Ordering your reviewed translation — please don't close this tab."
-msgstr "Ordine della Sua traduzione revisionata in corso — non chiuda questa scheda."
+msgid "Ordering your expert review — please don't close this tab."
+msgstr "La Sua revisione esperta viene ordinata — non chiuda questa scheda."
 
 msgid "Result:"
 msgstr "Risultato:"
+
+msgid "A Supertext expert checks and corrects your translation"
+msgstr "Un o una linguista di Supertext controlla e corregge la Sua traduzione"

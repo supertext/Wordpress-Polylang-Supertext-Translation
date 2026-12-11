@@ -198,10 +198,10 @@ off, the default is the review service, saved values are booleans).
 Known limitations: corrections reach WordPress only with the next translation (no push); the
 review service only works with live keys.
 
-## Reviewed translation (AI + linguist, platform API)
+## Expert review (platform API)
 
-Supertext's *fused* service on the platform API (API v2): the AI translation, checked by a
-linguist. A briefing orders *Optimisation*, none *Verification*; the API has no other
+Supertext's *fused* service on the platform API (API v2): the AI translation, checked and
+corrected by a Supertext expert (*Expert review* in the UI). A briefing orders *Optimisation*, none *Verification*; the API has no other
 service switch. Offered only when the AI service uses the platform API
 (`Machine_Translation\Client::is_platform()`: *Classic API* unticked and a key) and to users
 with `edit_posts` (`Reviews::CAPABILITY`); it uses the same workspace key

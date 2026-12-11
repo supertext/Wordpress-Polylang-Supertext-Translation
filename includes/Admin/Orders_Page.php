@@ -182,7 +182,7 @@ class Orders_Page {
 			self::notice( 'error', implode( ' ', array_unique( $errors ) ) );
 		} else {
 			/* translators: %d: number of reviewed translations */
-			self::notice( 'success', sprintf( __( 'Reviewed translations written: %d.', 'supertext-polylang' ), $written ) );
+			self::notice( 'success', sprintf( __( 'Expert reviews written: %d.', 'supertext-polylang' ), $written ) );
 		}
 		wp_safe_redirect( self::url() . '#supertext-reviews' );
 		exit;
@@ -201,14 +201,14 @@ class Orders_Page {
 		}
 		$labels = array(
 			Reviews::STATUS_ORDERING    => __( 'Ordering', 'supertext-polylang' ),
-			Reviews::STATUS_IN_PROGRESS => __( 'With the linguist', 'supertext-polylang' ),
+			Reviews::STATUS_IN_PROGRESS => __( 'With the expert', 'supertext-polylang' ),
 			Reviews::STATUS_COMPLETED   => __( 'Written', 'supertext-polylang' ),
 			Reviews::STATUS_FAILED      => __( 'Failed', 'supertext-polylang' ),
 		);
 		?>
-		<h2 id="supertext-reviews"><?php esc_html_e( 'Reviewed translations', 'supertext-polylang' ); ?></h2>
+		<h2 id="supertext-reviews"><?php esc_html_e( 'Expert reviews', 'supertext-polylang' ); ?></h2>
 		<p class="description">
-			<?php esc_html_e( 'AI translations checked by a Supertext linguist. A delivered review is written into the translation automatically when Supertext can reach this site; otherwise use Update status.', 'supertext-polylang' ); ?>
+			<?php esc_html_e( 'AI translations checked and corrected by a Supertext expert. A delivered review is written into the translation automatically when Supertext can reach this site; otherwise use Update status.', 'supertext-polylang' ); ?>
 		</p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin:8px 0;">
 			<input type="hidden" name="action" value="<?php echo esc_attr( self::REVIEW_CHECK_ACTION ); ?>" />
@@ -216,7 +216,7 @@ class Orders_Page {
 			<?php submit_button( __( 'Update status', 'supertext-polylang' ), 'secondary', 'submit', false ); ?>
 		</form>
 		<?php if ( array() === $records ) : ?>
-			<p><?php esc_html_e( 'No reviewed translations yet. Order one from the posts list: Bulk actions → Supertext Reviewed Translation.', 'supertext-polylang' ); ?></p>
+			<p><?php esc_html_e( 'No expert reviews yet. Order one from the posts list: Bulk actions → Supertext Expert Review.', 'supertext-polylang' ); ?></p>
 		<?php else : ?>
 			<table class="widefat striped">
 				<thead>

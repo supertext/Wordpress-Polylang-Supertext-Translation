@@ -19,6 +19,7 @@ use Supertext\Polylang\Human_Translation\Content as Human_Content;
 use Supertext\Polylang\Human_Translation\Orders as Human_Orders;
 use Supertext\Polylang\Human_Translation\Reviews;
 use Supertext\Polylang\Human_Translation\Services as Human_Services;
+use Supertext\Polylang\Reporting\Commando;
 use WP_Syntex\Polylang_Pro\Modules\Machine_Translation\Data;
 use WP_Syntex\Polylang_Pro\Modules\Machine_Translation\Factory;
 use WP_Syntex\Polylang_Pro\Modules\Machine_Translation\Processor;
@@ -141,15 +142,23 @@ class Bulk_Actions {
 	}
 
 	/**
-	 * Adds the two Supertext bulk actions.
+	 * Adds the Supertext bulk actions that can work: AI translation only with an AI API key,
+	 * professional translation only with the account email and Order API Key, reviewed
+	 * translation only with an AI key for the platform API. Without any of them the list
+	 * shows no Supertext entry (the settings page says what is missing).
 	 *
 	 * @param array $actions Existing bulk actions.
 	 * @return array
 	 */
 	public static function add_bulk_actions( array $actions ): array {
-		$actions[ self::ACTION_AI ]    = __( 'Supertext AI Translation', 'supertext-polylang' );
-		$actions[ self::ACTION_HUMAN ] = __( 'Supertext Human Translation', 'supertext-polylang' );
-		if ( Reviews::available() && current_user_can( Reviews::CAPABILITY ) ) {
+		$has_ai_key = '' !== trim( Commando::api_key() );
+		if ( $has_ai_key ) {
+			$actions[ self::ACTION_AI ] = __( 'Supertext AI Translation', 'supertext-polylang' );
+		}
+		if ( Settings::is_configured() ) {
+			$actions[ self::ACTION_HUMAN ] = __( 'Supertext Human Translation', 'supertext-polylang' );
+		}
+		if ( $has_ai_key && Reviews::available() && current_user_can( Reviews::CAPABILITY ) ) {
 			$actions[ self::ACTION_REVIEW ] = __( 'Supertext Reviewed Translation', 'supertext-polylang' );
 		}
 		return $actions;

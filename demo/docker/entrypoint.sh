@@ -131,5 +131,8 @@ chown -R www-data:www-data /var/www/html
 rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.*
 [ -e /etc/apache2/mods-enabled/mpm_prefork.load ] || a2enmod -q mpm_prefork
 
+# Apache's own redirects use the public address (apache.conf).
+echo "export APACHE_SERVER_NAME=$SITE_URL" >> /etc/apache2/envvars
+
 echo "WordPress demo ready at $SITE_URL"
 exec apache2-foreground

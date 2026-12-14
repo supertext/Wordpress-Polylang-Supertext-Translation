@@ -105,12 +105,12 @@ AI translation is configured in Polylang's own Machine Translation settings.
    You can generate the key at
    **[supertext.com → Integrations → API](https://www.supertext.com/en/integrations/api)** (requires the *Admin* role) — the field links to
    it directly.
-3. Leave **Classic API** ticked (the default): translations use Supertext's Classic API with
+3. The **Classic API** box sits above the API key and decides which key the field expects (its help
+   text and links switch with it). Leave it ticked (the default): translations use Supertext's Classic API with
    the API key from step 2. Untick it to use Supertext's new **platform API** instead; it needs a
    workspace key (it starts with `st_live_`): no account yet? [Create one at platform.supertext.com](https://platform.supertext.com/en/signup),
    then generate the key at [platform.supertext.com → Settings → Integrations → API keys](https://platform.supertext.com/en/settings/integrations) (the field links
-   there while *Classic API* is unticked). The platform API
-   doesn't keep links and lists as reliably yet, and **Translation review** and the
+   there while *Classic API* is unticked). **Translation review** and the
    **Environment** work only with the Classic API: while it's unticked, they are hidden (their
    values are kept). Unticked also offers the **Supertext Expert Review** bulk action
    (see [Expert review](#expert-review)).

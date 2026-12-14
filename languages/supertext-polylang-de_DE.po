@@ -1244,3 +1244,17 @@ msgstr "Supertext hat den Workspace-Schlüssel abgelehnt. Prüfen Sie, ob Sie de
 
 msgid "No workspace key is set yet. No Supertext account yet? Create one at %1$s. Generate your workspace key at %2$s."
 msgstr "Es ist noch kein Workspace-Schlüssel eingetragen. Noch kein Supertext-Konto? Erstellen Sie eines auf %1$s. Ihren Workspace-Schlüssel erstellen Sie unter %2$s."
+
+msgid "Choose between the Classic Supertext API and the new Platform API (Recommended)."
+msgstr "Wählen Sie zwischen der klassischen Supertext-API und der neuen Plattform-API (empfohlen)."
+
+#, php-format
+msgid "Your Supertext API key. No Supertext account yet? Create one at %1$s. Generate your API key at %2$s (requires the Admin role)."
+msgstr "Ihr Supertext-API-Schlüssel. Noch kein Supertext-Konto? Erstellen Sie eines auf %1$s. Ihren API-Schlüssel erstellen Sie unter %2$s (erfordert die Rolle Admin)."
+
+#, php-format
+msgid "No Supertext account yet? %1$s. Generate your workspace key at %2$s."
+msgstr "Noch kein Supertext-Konto? %1$s. Ihren Workspace-Schlüssel erstellen Sie unter %2$s."
+
+msgid "Create one at platform.supertext.com"
+msgstr "Erstellen Sie eines auf platform.supertext.com"

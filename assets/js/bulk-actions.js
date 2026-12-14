@@ -34,6 +34,13 @@
 		$( '#supertext-service-picker' ).toggle( action === ACTION_HUMAN );
 		$( '#supertext-express-picker' ).toggle( action === ACTION_HUMAN );
 		$( '#supertext-review-picker' ).toggle( action === ACTION_REVIEW );
+		// Supertext Expert Review explains itself as a tooltip: on its entry in the list and,
+		// while it is chosen, on the drop-down.
+		var reviewTitle = $( '#supertext-review-picker' ).attr( 'data-action-title' ) || '';
+		$( '#bulk-action-selector-top option[value="' + ACTION_REVIEW + '"], #bulk-action-selector-bottom option[value="' + ACTION_REVIEW + '"]' ).attr( 'title', reviewTitle );
+		$( '#bulk-action-selector-top, #bulk-action-selector-bottom' ).each( function () {
+			$( this ).attr( 'title', $( this ).val() === ACTION_REVIEW ? reviewTitle : null );
+		} );
 		$( '#supertext-quote-status' ).toggle( action === ACTION_HUMAN || action === ACTION_REVIEW );
 		if ( action === ACTION_HUMAN || action === ACTION_REVIEW ) {
 			scheduleQuote();

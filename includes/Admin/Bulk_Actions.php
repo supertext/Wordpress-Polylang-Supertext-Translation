@@ -151,11 +151,13 @@ class Bulk_Actions {
 	 * @return array
 	 */
 	public static function add_bulk_actions( array $actions ): array {
-		$has_ai_key = '' !== trim( Commando::api_key() );
+		$service    = Commando::service_options();
+		$has_ai_key = '' !== trim( Commando::api_key() ) || '' !== \Supertext\Polylang\Machine_Translation\Client::server_key( $service )['key'];
 		if ( $has_ai_key ) {
 			$actions[ self::ACTION_AI ] = __( 'Supertext AI Translation', 'supertext-polylang' );
 		}
-		if ( Settings::is_configured() ) {
+		// With the platform API (Classic API unticked), Expert Review takes the place of the classic professional orders.
+		if ( Settings::is_configured() && \Supertext\Polylang\Machine_Translation\Client::is_classic( $service ) ) {
 			$actions[ self::ACTION_HUMAN ] = __( 'Supertext Human Translation', 'supertext-polylang' );
 		}
 		if ( $has_ai_key && Reviews::available() && current_user_can( Reviews::CAPABILITY ) ) {

@@ -17,14 +17,20 @@ class BulkActionEntriesTest extends TestCase {
 	/**
 	 * The bulk actions for the given stored settings.
 	 *
-	 * The AI key lives in Polylang Pro's settings, which the unit tests don't load: no AI key here.
+	 * Polylang's options carry the Supertext service (AI key, Classic API) as $service.
 	 *
-	 * @param array<string, mixed> $human Professional-order settings.
+	 * @param array<string, mixed> $human   Professional-order settings.
+	 * @param array<string, mixed> $service Polylang's Supertext service options.
 	 * @return string[]
 	 */
-	private function entries( array $human ): array {
+	private function entries( array $human, array $service = array() ): array {
 		Functions\when( 'get_option' )->alias(
-			static fn( $name, $fallback = false ) => Settings::OPTION === $name ? $human : $fallback
+			static function ( $name, $fallback = false ) use ( $human, $service ) {
+				if ( 'polylang' === $name ) {
+					return array( 'machine_translation_services' => array( 'supertext' => $service ) );
+				}
+				return Settings::OPTION === $name ? $human : $fallback;
+			}
 		);
 		Functions\when( 'current_user_can' )->justReturn( true );
 
@@ -39,6 +45,13 @@ class BulkActionEntriesTest extends TestCase {
 		$this->assertSame(
 			array( 'edit', Bulk_Actions::ACTION_HUMAN ),
 			$this->entries( array( 'human_email' => 'me@example.com', 'human_api_key' => 'order-key' ) )
+		);
+	}
+
+	public function test_platform_api_hides_human_translation(): void {
+		$this->assertSame(
+			array( 'edit', Bulk_Actions::ACTION_AI ),
+			$this->entries( array( 'human_email' => 'me@example.com', 'human_api_key' => 'order-key' ), array( 'api_key' => 'st_live_k', 'classic_api' => false ) )
 		);
 	}
 }

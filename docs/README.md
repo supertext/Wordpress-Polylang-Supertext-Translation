@@ -374,10 +374,11 @@ logo marks the action.)
 ### Bulk AI translation
 
 The Supertext bulk actions appear only when they can work: **Supertext AI Translation** with an
-API key in Polylang's Machine Translation settings (Polylang Pro), **Supertext Human Translation**
-with the account email and Order API Key on the Supertext settings page, **Supertext Reviewed
-Translation** with an AI key for the platform API. Without any of them the lists show no
-Supertext entry.
+API key (in Polylang's Machine Translation settings, Polylang Pro, or from the server),
+**Supertext Human Translation** with the account email and Order API Key on the Supertext
+settings page and *Classic API* ticked, **Supertext Expert Review** with an AI key for the
+platform API (*Classic API* unticked; it takes the place of Human Translation there). Without
+any of them the lists show no Supertext entry.
 
 1. Go to **Posts** (or **Pages**) → list view.
 2. Select one or more items.

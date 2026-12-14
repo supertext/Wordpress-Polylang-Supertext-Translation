@@ -556,7 +556,7 @@ once, activates the plugins and runs `demo/docker/setup.php`: languages English 
 German, French and Italian, the demo accounts, the Supertext settings, the Polylang patch and
 five English pages and posts to translate; then `demo/docker/setup-mt.php` (a new request, so
 Polylang Pro knows Supertext once it is patched) turns on Polylang Pro's Machine Translation
-with Supertext and the AI key from `SUPERTEXT_API_KEY` while the service has no key yet. No one
+with Supertext while the server has a key, leaving the key field empty so the plugin reads the server variable of the chosen API and environment (`SUPERTEXT_API_KEY`, or with the platform API `SUPERTEXT_API_KEY_V2_STAGING` / `SUPERTEXT_API_KEY_V2`); a key that earlier demo starts copied into the field is removed. No one
 has to register or click through an installer.
 
 | Variable | Required | Purpose |
@@ -565,7 +565,8 @@ has to register or click through an installer.
 | `WORDPRESS_DB_NAME` | no | Database name (default: the path of `DATABASE_URL`, else `wordpress`); created if missing |
 | `DEMO_ADMIN_EMAIL`, `DEMO_ADMIN_PASSWORD` | yes | Administrator (login `admin` or the e-mail), created on the first start; existing accounts are never changed |
 | `DEMO_EDITOR_EMAIL`, `DEMO_EDITOR_PASSWORD` | no | Editor account (login `editor` or the e-mail), can translate into every demo language |
-| `SUPERTEXT_API_KEY`, `SUPERTEXT_ACCOUNT_EMAIL`, `SUPERTEXT_ENVIRONMENT` | no | Seed the human-translation settings while they are still empty; with Polylang Pro, `SUPERTEXT_API_KEY` is also the AI key of Polylang's Machine Translation while that has none |
+| `SUPERTEXT_API_KEY`, `SUPERTEXT_ACCOUNT_EMAIL`, `SUPERTEXT_ENVIRONMENT` | no | Seed the human-translation settings while they are still empty; with Polylang Pro, `SUPERTEXT_API_KEY` is also the AI key of Polylang's Machine Translation while its field is empty (Classic API) |
+| `SUPERTEXT_API_KEY_V2`, `SUPERTEXT_API_KEY_V2_STAGING` | no | Platform API workspace keys, used while *Classic API* is unticked and the key field is empty; the `_STAGING` one while the Environment is Staging |
 | `POLYLANG_PRO_ZIP_URL` | no | Private download URL of the Polylang Pro zip. Without it the demo runs **free Polylang**: the Supertext settings, orders, tools and string translation work, but AI and human translation of posts need Polylang Pro (the settings page says so). With it, Pro is installed and patched on start. On Railway: `http://demo-assets.railway.internal:8080/polylang/polylang-pro.3.9.2.zip` (the *demo-assets* service, from the private repository `supertext/integrations-demo-assets`) |
 | `POLYLANG_PRO_ZIP_TOKEN` | no | GitHub token for a `POLYLANG_PRO_ZIP_URL` on `api.github.com` (the docs movies download the zip from `supertext/integrations-demo-assets`) |
 | `DEMO_SKIP_PLUGIN` | no | `1`: a site without this plugin (the install movie installs it from a zip) |

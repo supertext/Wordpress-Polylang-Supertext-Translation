@@ -84,6 +84,17 @@ class Client implements Client_Interface {
 	const V2_ROUTE = ProtocolV2::LIVE_BASE_URL;
 
 	/**
+	 * The platform API's base URL (API v2) per environment, like ENVIRONMENTS for the Classic API.
+	 *
+	 * @var array<string, string>
+	 */
+	const ENVIRONMENTS_V2 = array(
+		'live'    => 'https://api-platform.supertext.com/v1/',
+		'staging' => 'https://api-platform.staging.supertext.com/v1/',
+		'testing' => 'https://api-platform.testing.supertext.com/v1/',
+	);
+
+	/**
 	 * Whether the Classic API (API v1) is used; false: the platform API (API v2).
 	 *
 	 * @var bool
@@ -147,6 +158,60 @@ class Client implements Client_Interface {
 	}
 
 	/**
+	 * The environment the AI settings use: live, staging or testing. The server's
+	 * environment variable wins over the setting; an unknown address counts as live.
+	 *
+	 * @since 1.8.0
+	 * @param array $options The AI settings (`endpoint`).
+	 * @return string
+	 */
+	public static function environment_name( array $options ): string {
+		$endpoint = self::environment_override() ?? (string) ( $options['endpoint'] ?? '' );
+		$name     = array_search( trailingslashit( trim( $endpoint ) ), self::ENVIRONMENTS, true );
+
+		return is_string( $name ) ? $name : 'live';
+	}
+
+	/**
+	 * The server variables the API key is taken from while its field is empty, in order:
+	 * with the Classic API `SUPERTEXT_API_KEY`; with the platform API first the key of the
+	 * environment (`SUPERTEXT_API_KEY_V2_STAGING`, `SUPERTEXT_API_KEY_V2_TESTING`), then
+	 * `SUPERTEXT_API_KEY_V2`, then `SUPERTEXT_API_KEY`. Same as the Craft CMS plugin.
+	 *
+	 * @since 1.8.0
+	 * @param array $options The AI settings (`classic_api`, `endpoint`).
+	 * @return string[]
+	 */
+	public static function server_key_names( array $options ): array {
+		if ( self::is_classic( $options ) ) {
+			return array( 'SUPERTEXT_API_KEY' );
+		}
+		$environment = self::environment_name( $options );
+		$names       = 'live' === $environment ? array() : array( 'SUPERTEXT_API_KEY_V2_' . strtoupper( $environment ) );
+
+		return array_merge( $names, array( 'SUPERTEXT_API_KEY_V2', 'SUPERTEXT_API_KEY' ) );
+	}
+
+	/**
+	 * The API key from the server (wp-config.php constant, else environment variable) for
+	 * these settings, and the variable it came from; both '' when none is set.
+	 *
+	 * @since 1.8.0
+	 * @param array $options The AI settings (`classic_api`, `endpoint`).
+	 * @return array{name: string, key: string}
+	 */
+	public static function server_key( array $options ): array {
+		foreach ( self::server_key_names( $options ) as $name ) {
+			$key = \Supertext\Polylang\Admin\Settings::server_value( $name );
+			if ( '' !== $key ) {
+				return array( 'name' => $name, 'key' => $key );
+			}
+		}
+
+		return array( 'name' => '', 'key' => '' );
+	}
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array $options {
@@ -162,7 +227,9 @@ class Client implements Client_Interface {
 	 * }
 	 */
 	public function __construct( array $options ) {
-		$this->api_key    = self::normalize_key( (string) ( $options['api_key'] ?? '' ) );
+		// An empty key field: the server variable for the chosen API and environment (server_key()).
+		$key              = trim( (string) ( $options['api_key'] ?? '' ) );
+		$this->api_key    = self::normalize_key( '' !== $key ? $key : self::server_key( $options )['key'] );
 		$this->languages  = isset( $options['languages'] ) && is_array( $options['languages'] ) ? $options['languages'] : array();
 		$this->politeness = isset( $options['politeness'] ) && is_array( $options['politeness'] ) ? $options['politeness'] : array();
 		$this->classic    = self::is_classic( $options );
@@ -172,7 +239,7 @@ class Client implements Client_Interface {
 			/** @var string $endpoint */
 			$endpoint = apply_filters( 'supertext_polylang_endpoint', $endpoint, $options );
 		} else {
-			$endpoint = self::v2_url();
+			$endpoint = self::v2_url( self::environment_name( $options ) );
 		}
 		$this->route = trailingslashit( $endpoint );
 
@@ -222,18 +289,20 @@ class Client implements Client_Interface {
 	/**
 	 * The platform API's base URL (API v2): the `SUPERTEXT_API_V2_URL` constant
 	 * (wp-config.php), else the environment variable of that name, else
-	 * Supertext's platform API; then the `supertext_polylang_endpoint_v2` filter.
+	 * Supertext's platform API in the given environment (since 1.8.0: Staging
+	 * and Testing have their own address, like the Classic API); then the `supertext_polylang_endpoint_v2` filter.
 	 *
+	 * @param string $environment live, staging or testing (see environment_name()).
 	 * @return string
 	 */
-	public static function v2_url(): string {
+	public static function v2_url( string $environment = 'live' ): string {
 		if ( defined( 'SUPERTEXT_API_V2_URL' ) ) {
 			$url = (string) constant( 'SUPERTEXT_API_V2_URL' );
 		} else {
 			$env = getenv( 'SUPERTEXT_API_V2_URL' );
 			$url = false === $env ? '' : $env;
 		}
-		$url = '' !== trim( $url ) ? trim( $url ) : self::V2_ROUTE;
+		$url = '' !== trim( $url ) ? trim( $url ) : ( self::ENVIRONMENTS_V2[ $environment ] ?? self::V2_ROUTE );
 
 		/**
 		 * Filters the base URL of Supertext's platform API (API v2).
@@ -340,7 +409,7 @@ class Client implements Client_Interface {
 
 		return new SdkClientV2(
 			$this->api_key,
-			baseUrl: self::v2_url(),
+			baseUrl: $this->route,
 			requestTimeout: 60.0,
 			userAgent: $agent,
 			transport: new Wp_Http_Transport( $this->api_key ),

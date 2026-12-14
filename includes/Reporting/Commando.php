@@ -192,7 +192,7 @@ class Commando {
 			$endpoint = apply_filters( 'supertext_polylang_endpoint', $endpoint, $service );
 		} else {
 			// The platform API (API v2): its key check is `GET account`.
-			$endpoint = \Supertext\Polylang\Machine_Translation\Client::v2_url();
+			$endpoint = \Supertext\Polylang\Machine_Translation\Client::v2_url( \Supertext\Polylang\Machine_Translation\Client::environment_name( null !== $endpoint ? array( 'endpoint' => $endpoint ) : $service ) );
 		}
 
 		return new Reporting(

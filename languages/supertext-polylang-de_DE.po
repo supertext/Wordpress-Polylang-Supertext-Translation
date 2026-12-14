@@ -1258,3 +1258,7 @@ msgstr "Noch kein Supertext-Konto? %1$s. Ihren Workspace-Schlüssel erstellen Si
 
 msgid "Create one at platform.supertext.com"
 msgstr "Erstellen Sie eines auf platform.supertext.com"
+
+#, php-format
+msgid "The key from %s on the server is used while this field is empty."
+msgstr "Solange dieses Feld leer ist, wird der Schlüssel aus %s auf dem Server verwendet."

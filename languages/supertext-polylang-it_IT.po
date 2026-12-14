@@ -1258,3 +1258,7 @@ msgstr "Non ha ancora un account Supertext? %1$s. Generi la Sua chiave di worksp
 
 msgid "Create one at platform.supertext.com"
 msgstr "Ne crei uno su platform.supertext.com"
+
+#, php-format
+msgid "The key from %s on the server is used while this field is empty."
+msgstr "Finché questo campo è vuoto, viene usata la chiave di %s sul server."

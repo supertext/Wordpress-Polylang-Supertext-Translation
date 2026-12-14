@@ -110,11 +110,15 @@ AI translation is configured in Polylang's own Machine Translation settings.
    the API key from step 2. Untick it to use Supertext's new **platform API** instead; it needs a
    workspace key (it starts with `st_live_`): no account yet? [Create one at platform.supertext.com](https://platform.supertext.com/en/signup),
    then generate the key at [platform.supertext.com → Settings → Integrations → API keys](https://platform.supertext.com/en/settings/integrations) (the field links
-   there while *Classic API* is unticked). **Translation review** and the
-   **Environment** work only with the Classic API: while it's unticked, they are hidden (their
-   values are kept). Unticked also offers the **Supertext Expert Review** bulk action
+   there while *Classic API* is unticked). **Translation review** works only with the Classic API:
+   while it's unticked, it is hidden (its values are kept). Unticked also offers the **Supertext Expert Review** bulk action
    (see [Expert review](#expert-review)).
-4. Pick the **Environment** (Live / Staging / Testing; Classic API only).
+4. Pick the **Environment** (Live / Staging / Testing; for both APIs). The address in use shows next to
+   the drop-down (Staging with the platform API: `api-platform.staging.supertext.com`).
+   While the key field is empty, the key comes from the server, and a note under the field names
+   the variable: `SUPERTEXT_API_KEY` with the Classic API; with the platform API
+   `SUPERTEXT_API_KEY_V2_STAGING` (or `_TESTING`) in Staging (Testing), else `SUPERTEXT_API_KEY_V2`,
+   else `SUPERTEXT_API_KEY`. A key from the server is enough for Polylang to offer Supertext.
 5. Under **Language mapping**, choose the **Supertext language** for each Polylang
    language (see [Language mapping](#language-mapping) below).
 6. Save. The service becomes active once a key is stored. Saving checks the key at once

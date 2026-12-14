@@ -246,19 +246,36 @@ class Settings implements Settings_Interface {
 					); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link built from escaped parts.
 					?>
 				</p>
+				<?php
+				// Which server variable fills an empty field, for each API (the note follows the box).
+				foreach ( array( true, false ) as $note_classic ) :
+					$server = Client::server_key( array( 'classic_api' => $note_classic ) + $this->options );
+					if ( '' !== $api_key || '' === $server['key'] ) {
+						continue;
+					}
+					?>
+					<p class="description" <?php echo $note_classic ? 'data-supertext-classic-only' : 'data-supertext-platform-only'; ?> <?php echo $note_classic === $classic ? '' : 'hidden'; ?>><strong>
+						<?php
+						/* translators: %s: name of the server variable, e.g. SUPERTEXT_API_KEY_V2. */
+						printf( esc_html__( 'The key from %s on the server is used while this field is empty.', 'supertext-polylang' ), '<code>' . esc_html( $server['name'] ) . '</code>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped parts.
+						?>
+					</strong></p>
+				<?php endforeach; ?>
 			</td>
 		</tr>
-		<tr data-supertext-classic-only <?php echo $classic ? '' : 'hidden'; ?>>
+		<tr>
 			<th scope="row"><label for="pll-supertext-endpoint"><?php esc_html_e( 'Environment', 'supertext-polylang' ); ?></label></th>
 			<td>
 				<select name="<?php echo esc_attr( $this->input_base_name . '[endpoint]' ); ?>" id="pll-supertext-endpoint" <?php disabled( null !== Client::environment_override() ); ?>>
 					<?php foreach ( Client::ENVIRONMENTS as $key => $url ) : ?>
 						<?php $is_selected = null !== Client::environment_override() ? Client::environment_override() === $url : ( ( $endpoint === $url ) || ( '' === $endpoint && 'live' === $key ) ); ?>
-						<option value="<?php echo esc_attr( $url ); ?>" <?php selected( $is_selected, true ); ?>>
-							<?php echo esc_html( ucfirst( $key ) . ' (' . preg_replace( '#^https?://#', '', rtrim( $url, '/' ) ) . ')' ); ?>
+						<option value="<?php echo esc_attr( $url ); ?>" data-classic-url="<?php echo esc_attr( $url ); ?>" data-platform-url="<?php echo esc_attr( Client::v2_url( $key ) ); ?>" <?php selected( $is_selected, true ); ?>>
+							<?php echo esc_html( ucfirst( $key ) ); ?>
 						</option>
 					<?php endforeach; ?>
 				</select>
+				<?php $address = $classic ? Client::environment_override() ?? ( '' !== $endpoint ? $endpoint : Client::DEFAULT_ROUTE ) : Client::v2_url( Client::environment_name( array( 'endpoint' => $endpoint ) ) ); ?>
+				<code id="pll-supertext-endpoint-url" style="margin-left:8px;"><?php echo esc_html( $address ); ?></code>
 				<p class="description"><?php esc_html_e( 'Supertext environment for AI translation.', 'supertext-polylang' ); ?></p>
 						<?php
 						if ( null !== Client::environment_override() ) {
@@ -405,12 +422,24 @@ class Settings implements Settings_Interface {
 				</p>
 				<style>[data-supertext-classic-only][hidden],[data-supertext-platform-only][hidden]{display:none!important;}</style>
 				<script>
-				// The settings that work with the Classic API only (Environment, Translation review) and the key's help text for the chosen API follow the box; their values are kept.
+				// The settings that work with the Classic API only (Translation review) and the key's help text for the chosen API follow the box; their values are kept.
 				( function () {
 					var classic = document.getElementById( 'pll-supertext-classic-api' );
 					if ( ! classic ) {
 						return;
 					}
+					var environment = document.getElementById( 'pll-supertext-endpoint' );
+					var address     = document.getElementById( 'pll-supertext-endpoint-url' );
+					var showAddress = function () {
+						var option = environment && environment.options[ environment.selectedIndex ];
+						if ( option && address ) {
+							address.textContent = option.getAttribute( classic.checked ? 'data-classic-url' : 'data-platform-url' );
+						}
+					};
+					if ( environment ) {
+						environment.addEventListener( 'change', showAddress );
+					}
+					classic.addEventListener( 'change', showAddress );
 					classic.addEventListener( 'change', function () {
 						document.querySelectorAll( '[data-supertext-classic-only]' ).forEach( function ( element ) {
 							element.hidden = ! classic.checked;

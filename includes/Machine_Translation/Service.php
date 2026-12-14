@@ -68,7 +68,8 @@ class Service implements Service_Interface {
 	 * @return bool
 	 */
 	public function is_active(): bool {
-		return ! empty( $this->service_options['api_key'] );
+		// A key in the settings, or one from the server (SUPERTEXT_API_KEY, SUPERTEXT_API_KEY_V2, …).
+		return ! empty( $this->service_options['api_key'] ) || '' !== Client::server_key( $this->service_options )['key'];
 	}
 
 	/**

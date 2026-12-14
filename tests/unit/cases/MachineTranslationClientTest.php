@@ -287,16 +287,16 @@ namespace Supertext\Polylang\Tests\Cases {
 			);
 			$de = new \PLL_Language( 'de', 'Deutsch', 'de_CH' );
 
-			$this->assertSame( Client::V2_ROUTE, $client->route_for( $de ), 'no review service with the platform API' );
+			$this->assertSame( Client::ENVIRONMENTS_V2['staging'], $client->route_for( $de ), 'no review service with the platform API; Staging has its own address' );
 			$this->assertSame( array( 'DE Hello' ), $client->translate_strings( array( 'Hello' ), $de, new \PLL_Language( 'en', 'English', 'en_US' ) ) );
-			$this->assertSame( array( 'POST' ), self::by_host( $this->calls )['api-platform.supertext.com'] ?? null );
-			$this->assertSame( 'https://api-platform.supertext.com/v1/translate/ai/text', $this->calls[0]['url'] );
+			$this->assertSame( array( 'POST' ), self::by_host( $this->calls )['api-platform.staging.supertext.com'] ?? null );
+			$this->assertSame( 'https://api-platform.staging.supertext.com/v1/translate/ai/text', $this->calls[0]['url'] );
 			$this->assertSame( 'Bearer st_live_k', $headers['Authorization'] ?? null, 'a pasted Bearer prefix is sent once' );
 
 			$this->calls = array();
 			$this->assertFalse( $client->is_api_key_valid()->has_errors() );
 			$this->assertSame( 'GET', $this->calls[0]['method'] );
-			$this->assertSame( 'https://api-platform.supertext.com/v1/account', $this->calls[0]['url'] );
+			$this->assertSame( 'https://api-platform.staging.supertext.com/v1/account', $this->calls[0]['url'] );
 		}
 
 		public function test_platform_api_errors_have_messages(): void {

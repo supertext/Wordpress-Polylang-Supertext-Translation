@@ -196,6 +196,18 @@ class Client implements Client_Interface {
 		return (string) preg_replace( '/^\s*(?:Supertext-Auth-Key|Bearer)\s+/i', '', trim( $key ) );
 	}
 
+	/** Where Classic API accounts are created (or people log in). */
+	const SIGNUP_URL = 'https://www.supertext.com/person/en/account/signin';
+
+	/** Where Classic API keys are generated: supertext.com → Integrations → API (Admin role). */
+	const API_KEY_URL = 'https://www.supertext.com/en/integrations/api';
+
+	/** Where platform API (API v2) accounts are created. */
+	const PLATFORM_SIGNUP_URL = 'https://platform.supertext.com/en/signup';
+
+	/** Where platform API workspace keys are generated: platform.supertext.com → Settings → Integrations → API keys. */
+	const PLATFORM_KEY_URL = 'https://platform.supertext.com/en/settings/integrations';
+
 	/**
 	 * Whether the service options choose the Classic API (API v1). On unless the
 	 * *Classic API* box was saved unticked.
@@ -566,7 +578,7 @@ class Client implements Client_Interface {
 					SupertextExceptionV2::FILE_DELETED           => SupertextException::FILE_DELETED,
 					SupertextExceptionV2::TIMEOUT                => SupertextException::TIMEOUT,
 				);
-				return self::to_wp_error( new SupertextException( $codes[ $e->errorCode ] ?? SupertextException::UNEXPECTED_STATUS, status: $e->status, detail: $e->detail ) );
+				return self::to_wp_error( new SupertextException( $codes[ $e->errorCode ] ?? SupertextException::UNEXPECTED_STATUS, status: $e->status, detail: $e->detail ), null, true );
 		}
 
 		$detail = (string) $e->detail;
@@ -585,15 +597,23 @@ class Client implements Client_Interface {
 	 *
 	 * @param SupertextException $e        The SDK error.
 	 * @param PLL_Language|null  $language The language an `unsupported_language` error is about, if known.
+	 * @param bool               $platform A platform API (API v2) error: the key links go to platform.supertext.com.
 	 * @return WP_Error
 	 */
-	public static function to_wp_error( SupertextException $e, $language = null ): WP_Error {
-		$key_links = ' ' . sprintf(
-			/* translators: 1: URL to create a Supertext account (or log in), 2: URL of the Supertext API integrations page. */
-			__( 'No Supertext account yet? Create one at %1$s. Generate your API key at %2$s (supertext.com → Integrations → API; requires the Admin role).', 'supertext-polylang' ),
-			'https://www.supertext.com/person/en/account/signin',
-			'https://www.supertext.com/en/integrations/api'
-		);
+	public static function to_wp_error( SupertextException $e, $language = null, bool $platform = false ): WP_Error {
+		$key_links = ' ' . ( $platform
+			? sprintf(
+				/* translators: 1: URL to create an account on Supertext's platform, 2: URL of its API keys page. */
+				__( 'No Supertext account yet? Create one at %1$s. Generate your workspace key at %2$s (platform.supertext.com → Settings → Integrations → API keys).', 'supertext-polylang' ),
+				self::PLATFORM_SIGNUP_URL,
+				self::PLATFORM_KEY_URL
+			)
+			: sprintf(
+				/* translators: 1: URL to create a Supertext account (or log in), 2: URL of the Supertext API integrations page. */
+				__( 'No Supertext account yet? Create one at %1$s. Generate your API key at %2$s (supertext.com → Integrations → API; requires the Admin role).', 'supertext-polylang' ),
+				self::SIGNUP_URL,
+				self::API_KEY_URL
+			) );
 
 		switch ( $e->errorCode ) {
 			case SupertextException::MISSING_API_KEY:

@@ -750,11 +750,14 @@ class Commando {
 	 * @param KeyCheck $check The check.
 	 * @param bool     $html  Links as `<a>` (new tab), else bare URLs in brackets.
 	 * @param string   $key   Which key: Reporting::KEY_AI (default), Reporting::KEY_ORDERS (own texts for rejected and missing) or Reporting::KEY_SCREENSHOTS (own texts).
+	 * @param bool|null $classic *Classic API* for the AI key (null: the stored setting); with the platform API the links go to platform.supertext.com.
 	 * @return array{type: string, text: string} `type`: success, error or warning (WordPress notice types).
 	 */
-	public static function message( KeyCheck $check, bool $html, string $key = Reporting::KEY_AI ): array {
-		$account = 'https://www.supertext.com/person/en/account/signin';
-		$api     = 'https://www.supertext.com/en/integrations/api';
+	public static function message( KeyCheck $check, bool $html, string $key = Reporting::KEY_AI, ?bool $classic = null ): array {
+		$classic  = $classic ?? \Supertext\Polylang\Machine_Translation\Client::is_classic( self::service_options() );
+		$platform = Reporting::KEY_AI === $key && ! $classic;
+		$account  = 'https://www.supertext.com/person/en/account/signin';
+		$api      = 'https://www.supertext.com/en/integrations/api';
 		$link    = static fn( string $url, string $text ): string => $html
 			? sprintf( '<a href="%s" target="_blank" rel="noopener">%s</a>', esc_url( $url ), esc_html( $text ) )
 			: $text . ' (' . $url . ')';
@@ -807,6 +810,28 @@ class Commando {
 						__( 'Enter both the account email and the Order API Key for professional translations; you find the Order API Key in your %1$s. No Supertext account yet? Create one at %2$s.', 'supertext-polylang' ),
 						$settings_link,
 						$account_link
+					),
+			);
+		}
+
+		if ( $platform && in_array( $check->status, array( KeyCheck::INVALID, KeyCheck::MISSING ), true ) ) {
+			$platform_account = $link( \Supertext\Polylang\Machine_Translation\Client::PLATFORM_SIGNUP_URL, 'platform.supertext.com' );
+			$platform_keys    = $link( \Supertext\Polylang\Machine_Translation\Client::PLATFORM_KEY_URL, 'platform.supertext.com → Settings → Integrations → API keys' );
+
+			return array(
+				'type' => 'error',
+				'text' => KeyCheck::INVALID === $check->status
+					? sprintf(
+						/* translators: 1: "platform.supertext.com → Settings → Integrations → API keys" (a link), 2: "platform.supertext.com" (a link to create an account). */
+						__( 'Supertext rejected the workspace key. Check that you copied the whole key, or generate a new one at %1$s. No Supertext account yet? Create one at %2$s.', 'supertext-polylang' ),
+						$platform_keys,
+						$platform_account
+					)
+					: sprintf(
+						/* translators: 1: "platform.supertext.com" (a link to create an account), 2: "platform.supertext.com → Settings → Integrations → API keys" (a link). */
+						__( 'No workspace key is set yet. No Supertext account yet? Create one at %1$s. Generate your workspace key at %2$s.', 'supertext-polylang' ),
+						$platform_account,
+						$platform_keys
 					),
 			);
 		}

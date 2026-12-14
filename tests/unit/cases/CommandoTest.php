@@ -121,6 +121,15 @@ class CommandoTest extends TestCase {
 		$this->assertSame( 404, Commando::handle_ping( $request )->status );
 	}
 
+	public function test_platform_api_messages_link_to_platform_supertext(): void {
+		foreach ( array( KeyCheck::INVALID, KeyCheck::MISSING ) as $status ) {
+			$html = Commando::message( new KeyCheck( $status, '2026-10-14T08:00:00Z' ), true, \Supertext\Polylang\Reporting\Reporting::KEY_AI, false );
+			$this->assertStringContainsString( 'href="https://platform.supertext.com/en/signup" target="_blank" rel="noopener"', $html['text'] );
+			$this->assertStringContainsString( 'href="https://platform.supertext.com/en/settings/integrations" target="_blank" rel="noopener"', $html['text'] );
+			$this->assertStringNotContainsString( 'supertext.com/en/integrations/api', $html['text'] );
+		}
+	}
+
 	public function test_messages_carry_both_links_for_invalid_and_missing(): void {
 		foreach ( array( KeyCheck::INVALID, KeyCheck::MISSING ) as $status ) {
 			$html = Commando::message( new KeyCheck( $status, '2026-10-14T08:00:00Z' ), true );

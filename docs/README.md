@@ -107,7 +107,9 @@ AI translation is configured in Polylang's own Machine Translation settings.
    it directly.
 3. Leave **Classic API** ticked (the default): translations use Supertext's Classic API with
    the API key from step 2. Untick it to use Supertext's new **platform API** instead; it needs a
-   workspace key (it starts with `st_live_`) from your Supertext workspace. The platform API
+   workspace key (it starts with `st_live_`): no account yet? [Create one at platform.supertext.com](https://platform.supertext.com/en/signup),
+   then generate the key at [platform.supertext.com → Settings → Integrations → API keys](https://platform.supertext.com/en/settings/integrations) (the field links
+   there while *Classic API* is unticked). The platform API
    doesn't keep links and lists as reliably yet, and **Translation review** and the
    **Environment** work only with the Classic API: while it's unticked, they are hidden (their
    values are kept). Unticked also offers the **Supertext Expert Review** bulk action
@@ -798,8 +800,9 @@ automatically, so you don’t need a manual Reset for the next round.
   [Create one at supertext.com](https://www.supertext.com/person/en/account/signin). Then click
   **Test connection** on **Supertext → Settings**.
 - **“Supertext rejected the API key …”** right after unticking **Classic API** — the platform
-  API needs a workspace key (`st_live_…`) from your Supertext workspace, not the API key from
-  *Integrations → API*. Enter that key, or tick **Classic API** again.
+  API needs a workspace key (`st_live_…`) from
+  [platform.supertext.com → Settings → Integrations → API keys](https://platform.supertext.com/en/settings/integrations), not the API key from
+  supertext.com → *Integrations → API*. Enter that key, or tick **Classic API** again.
 - **“Your Supertext credit is used up”** (`supertext_insufficient_credit`, platform API only) —
   top up your Supertext account, or tick **Classic API**.
 - **“Supertext refused the request”** (`supertext_invalid_request`, platform API only) — check

@@ -1104,8 +1104,8 @@ msgstr "API classica"
 msgid "Use the Classic API"
 msgstr "Usare l’API classica"
 
-msgid "Ticked (the default): Supertext's classic API, with an API key from supertext.com → Integrations → API. Unticked: Supertext's new platform API, with a workspace key (it starts with st_live_). The platform API doesn't keep links and lists as reliably yet, and Translation review and the Environment setting work with the Classic API only."
-msgstr "Selezionata (predefinito): l’API classica di Supertext, con una chiave API di supertext.com → Integrations → API. Non selezionata: la nuova API di piattaforma di Supertext, con una chiave di workspace (inizia con st_live_). L’API di piattaforma non conserva ancora link ed elenchi in modo altrettanto affidabile, e la revisione delle traduzioni e l’impostazione «Ambiente» funzionano solo con l’API classica."
+msgid "Ticked (the default): Supertext's classic API, with an API key from supertext.com → Integrations → API. Unticked: Supertext's new platform API, with a workspace key (it starts with st_live_) from platform.supertext.com → Settings → Integrations → API keys. The platform API doesn't keep links and lists as reliably yet, and Translation review and the Environment setting work with the Classic API only."
+msgstr "Selezionata (predefinito): l’API classica di Supertext, con una chiave API di supertext.com → Integrations → API. Non selezionata: la nuova API di piattaforma di Supertext, con una chiave di workspace (inizia con st_live_) di platform.supertext.com → Settings → Integrations → API keys. L’API di piattaforma non conserva ancora link ed elenchi in modo altrettanto affidabile, e la revisione delle traduzioni e l’impostazione «Ambiente» funzionano solo con l’API classica."
 
 msgid "Translation review needs the Classic API: while “Classic API” is unticked, every language is translated directly by Supertext."
 msgstr "La revisione delle traduzioni richiede l’API classica: finché «API classica» non è selezionata, ogni lingua viene tradotta direttamente da Supertext."
@@ -1232,3 +1232,15 @@ msgstr "Revisione esperta"
 
 msgid "Expert review, optimised"
 msgstr "Revisione esperta, ottimizzata"
+
+msgid "Your Supertext workspace key (it starts with st_live_) for the platform API. No Supertext account yet? Create one at %1$s. Generate your workspace key at %2$s."
+msgstr "La Sua chiave di workspace Supertext (inizia con st_live_) per l’API di piattaforma. Non ha ancora un account Supertext? Ne crei uno su %1$s. Generi la Sua chiave di workspace su %2$s."
+
+msgid "No Supertext account yet? Create one at %1$s. Generate your workspace key at %2$s (platform.supertext.com → Settings → Integrations → API keys)."
+msgstr "Non ha ancora un account Supertext? Ne crei uno su %1$s. Generi la Sua chiave di workspace su %2$s (platform.supertext.com → Settings → Integrations → API keys)."
+
+msgid "Supertext rejected the workspace key. Check that you copied the whole key, or generate a new one at %1$s. No Supertext account yet? Create one at %2$s."
+msgstr "Supertext ha rifiutato la chiave di workspace. Verifichi di aver copiato l’intera chiave oppure ne generi una nuova su %1$s. Non ha ancora un account Supertext? Ne crei uno su %2$s."
+
+msgid "No workspace key is set yet. No Supertext account yet? Create one at %1$s. Generate your workspace key at %2$s."
+msgstr "Non è ancora stata inserita alcuna chiave di workspace. Non ha ancora un account Supertext? Ne crei uno su %1$s. Generi la Sua chiave di workspace su %2$s."

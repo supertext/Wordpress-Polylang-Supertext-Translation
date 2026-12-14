@@ -10,6 +10,7 @@ defined( 'ABSPATH' ) || exit;
 use PLL_Model;
 use Supertext\Polylang\PluginHealth\KeyCheck;
 use Supertext\Polylang\Reporting\Commando;
+use Supertext\Polylang\Reporting\Reporting;
 use Supertext\Polylang\Sdk\V1\SupertextException;
 use WP_Error;
 use WP_Syntex\Polylang_Pro\Modules\Machine_Translation\Settings\Settings_Interface;
@@ -119,7 +120,7 @@ class Settings implements Settings_Interface {
 			return new WP_Error();
 		}
 
-		$message = Commando::message( $check, false );
+		$message = Commando::message( $check, false, Reporting::KEY_AI, $classic );
 
 		return new WP_Error(
 			'supertext_key_check_' . $check->status,
@@ -193,20 +194,37 @@ class Settings implements Settings_Interface {
 				/>
 				<p class="description">
 					<?php
-					printf(
-						/* translators: 1: link to create a Supertext account (or log in), 2: link to the Supertext API integrations page. */
-						esc_html__( 'Your Supertext API key. The service becomes active once a key is saved. No Supertext account yet? Create one at %1$s. Generate your API key at %2$s (requires the Admin role).', 'supertext-polylang' ),
-						sprintf(
-							'<a href="%s" target="_blank" rel="noopener">%s</a>',
-							esc_url( 'https://www.supertext.com/person/en/account/signin' ),
-							esc_html__( 'supertext.com', 'supertext-polylang' )
-						),
-						sprintf(
-							'<a href="%s" target="_blank" rel="noopener">%s</a>',
-							esc_url( 'https://www.supertext.com/en/integrations/api' ),
-							esc_html__( 'supertext.com → Integrations → API', 'supertext-polylang' )
-						)
-					); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link built from escaped parts.
+					if ( $classic ) {
+						printf(
+							/* translators: 1: link to create a Supertext account (or log in), 2: link to the Supertext API integrations page. */
+							esc_html__( 'Your Supertext API key. The service becomes active once a key is saved. No Supertext account yet? Create one at %1$s. Generate your API key at %2$s (requires the Admin role).', 'supertext-polylang' ),
+							sprintf(
+								'<a href="%s" target="_blank" rel="noopener">%s</a>',
+								esc_url( Client::SIGNUP_URL ),
+								esc_html__( 'supertext.com', 'supertext-polylang' )
+							),
+							sprintf(
+								'<a href="%s" target="_blank" rel="noopener">%s</a>',
+								esc_url( Client::API_KEY_URL ),
+								esc_html__( 'supertext.com → Integrations → API', 'supertext-polylang' )
+							)
+						); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link built from escaped parts.
+					} else {
+						printf(
+							/* translators: 1: link to create an account on Supertext's platform, 2: link to its API keys page. */
+							esc_html__( 'Your Supertext workspace key (it starts with st_live_) for the platform API. No Supertext account yet? Create one at %1$s. Generate your workspace key at %2$s.', 'supertext-polylang' ),
+							sprintf(
+								'<a href="%s" target="_blank" rel="noopener">%s</a>',
+								esc_url( Client::PLATFORM_SIGNUP_URL ),
+								'platform.supertext.com'
+							),
+							sprintf(
+								'<a href="%s" target="_blank" rel="noopener">%s</a>',
+								esc_url( Client::PLATFORM_KEY_URL ),
+								'platform.supertext.com → Settings → Integrations → API keys'
+							)
+						); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link built from escaped parts.
+					}
 					?>
 				</p>
 			</td>
@@ -226,7 +244,7 @@ class Settings implements Settings_Interface {
 					/>
 					<?php esc_html_e( 'Use the Classic API', 'supertext-polylang' ); ?>
 				</label>
-				<p class="description"><?php esc_html_e( 'Ticked (the default): Supertext\'s classic API, with an API key from supertext.com → Integrations → API. Unticked: Supertext\'s new platform API, with a workspace key (it starts with st_live_). The platform API doesn\'t keep links and lists as reliably yet, and Translation review and the Environment setting work with the Classic API only.', 'supertext-polylang' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Ticked (the default): Supertext\'s classic API, with an API key from supertext.com → Integrations → API. Unticked: Supertext\'s new platform API, with a workspace key (it starts with st_live_) from platform.supertext.com → Settings → Integrations → API keys. The platform API doesn\'t keep links and lists as reliably yet, and Translation review and the Environment setting work with the Classic API only.', 'supertext-polylang' ); ?></p>
 			</td>
 		</tr>
 		<tr data-supertext-classic-only <?php echo $classic ? '' : 'hidden'; ?>>

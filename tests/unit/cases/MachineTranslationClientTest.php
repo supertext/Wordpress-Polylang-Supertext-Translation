@@ -309,7 +309,9 @@ namespace Supertext\Polylang\Tests\Cases {
 
 			$auth = Client::to_wp_error_v2( new SupertextExceptionV2( SupertextExceptionV2::AUTHENTICATION_FAILURE, status: 401 ) );
 			$this->assertSame( 'supertext_authentication_failure', $auth->get_error_code() );
-			$this->assertStringContainsString( 'https://www.supertext.com/en/integrations/api', $auth->get_error_message() );
+			$this->assertStringContainsString( 'https://platform.supertext.com/en/settings/integrations', $auth->get_error_message(), 'platform API keys come from platform.supertext.com' );
+			$this->assertStringContainsString( 'https://platform.supertext.com/en/signup', $auth->get_error_message() );
+			$this->assertStringNotContainsString( 'supertext.com/en/integrations/api', $auth->get_error_message() );
 
 			$this->assertSame( 'supertext_unexpected_status_code', Client::to_wp_error_v2( new SupertextExceptionV2( SupertextExceptionV2::CONFLICT, status: 409 ) )->get_error_code() );
 		}

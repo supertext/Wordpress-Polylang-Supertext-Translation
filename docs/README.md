@@ -444,7 +444,7 @@ bulk action isn't offered. Users who can edit posts can order it.
    translation (*Verification*).
 4. Next to **Apply** the plugin shows the **price**, the number of words, the service and
    the expected delivery, e.g. *“48.00 CHF for 820 words (Expert review), expected by
-   8 December 2026 14:00. Apply places the order.”* All selected posts go into one order per
+   8 December 2026 14:00.”* All selected posts go into one order per
    source language (Supertext charges a minimum per order). Changing the selection, the
    language, *Optimise your review* or the briefing asks for a new price.
 5. Click **Apply** to order at that price. The price is valid for an hour.

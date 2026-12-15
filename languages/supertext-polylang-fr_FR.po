@@ -1146,8 +1146,8 @@ msgstr "Supertext n’a pas pu terminer la révision."
 msgid "%s: not in the corrected file."
 msgstr "%s : absent du fichier corrigé."
 
-msgid "%1$s for %2$s words (%3$s), expected by %4$s. Apply places the order."
-msgstr "%1$s pour %2$s mots (%3$s), prévu pour le %4$s. « Appliquer » passe la commande."
+msgid "%1$s for %2$s words (%3$s), expected by %4$s."
+msgstr "%1$s pour %2$s mots (%3$s), prévu pour le %4$s."
 
 msgid "Get a price first: select posts and a target language."
 msgstr "Demandez d’abord un prix : sélectionnez des articles et une langue cible."

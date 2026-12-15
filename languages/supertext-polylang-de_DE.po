@@ -1146,8 +1146,8 @@ msgstr "Supertext konnte die Prüfung nicht abschliessen."
 msgid "%s: not in the corrected file."
 msgstr "%s: nicht in der korrigierten Datei."
 
-msgid "%1$s for %2$s words (%3$s), expected by %4$s. Apply places the order."
-msgstr "%1$s für %2$s Wörter (%3$s), voraussichtlich bis %4$s. «Übernehmen» gibt die Bestellung auf."
+msgid "%1$s for %2$s words (%3$s), expected by %4$s."
+msgstr "%1$s für %2$s Wörter (%3$s), voraussichtlich bis %4$s."
 
 msgid "Get a price first: select posts and a target language."
 msgstr "Holen Sie zuerst einen Preis ein: Wählen Sie Beiträge und eine Zielsprache aus."

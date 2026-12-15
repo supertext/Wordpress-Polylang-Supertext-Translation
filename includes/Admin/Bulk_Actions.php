@@ -118,7 +118,7 @@ class Bulk_Actions {
 					'submittingMsgAi'    => __( "Submitting your Supertext AI translation(s) — this can take a moment; please don't close this tab.", 'supertext-polylang' ),
 					'submittingMsgReview' => __( "Ordering your expert review — please don't close this tab.", 'supertext-polylang' ),
 					/* translators: 1: price with currency, 2: number of words, 3: service name, 4: expected delivery date */
-					'reviewPrice'        => __( '%1$s for %2$s words (%3$s), expected by %4$s. Apply places the order.', 'supertext-polylang' ),
+					'reviewPrice'        => __( '%1$s for %2$s words (%3$s), expected by %4$s.', 'supertext-polylang' ),
 					'reviewNoPrice'      => __( 'Get a price first: select posts and a target language.', 'supertext-polylang' ),
 				),
 			)

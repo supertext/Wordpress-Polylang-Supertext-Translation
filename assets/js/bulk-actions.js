@@ -295,7 +295,7 @@
 		$( '#supertext-service-picker' ).insertBefore( '#doaction' ).css( 'margin-right', '4px' );
 		$( '#supertext-express-picker' ).insertBefore( '#doaction' ).css( 'margin-right', '4px' );
 		$( '#supertext-review-picker' ).insertBefore( '#doaction' ).css( 'margin-right', '4px' );
-		$( '<span id="supertext-quote-status" style="display:none;margin-left:8px;color:#1d2327;font-style:italic;vertical-align:middle;"></span>' ).insertAfter( '#doaction' );
+		$( '<span id="supertext-quote-status" style="display:none;margin-left:8px;color:#1d2327;vertical-align:middle;"></span>' ).insertAfter( '#doaction' );
 
 		$( '#bulk-action-selector-top, #bulk-action-selector-bottom' ).on( 'change', updatePickerVisibility );
 		$( '#supertext_target_lang, #supertext_service_id' ).on( 'change', scheduleQuote );

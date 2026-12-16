@@ -446,7 +446,9 @@ bulk action isn't offered. Users who can edit posts can order it.
    the expected delivery, e.g. *“48.00 CHF for 820 words (Expert review), expected by
    8 December 2026 14:00.”* All selected posts go into one order per
    source language (Supertext charges a minimum per order). Changing the selection, the
-   language, *Optimise your review* or the briefing asks for a new price.
+   language or *Optimise your review* asks for a new price. The briefing's text doesn't change the
+   price and goes to Supertext only with the order (an empty briefing asks for a general
+   optimisation of style and fluency).
 5. Click **Apply** to order at that price. The price is valid for an hour.
 
 Posts already in the target language, with nothing to translate, or with a reviewed

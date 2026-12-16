@@ -198,7 +198,8 @@
 			action: cfg.reviewQuoteAction,
 			nonce: cfg.reviewQuoteNonce,
 			target_lang: lang,
-			briefing: $( '#supertext_review_optimise' ).is( ':checked' ) ? $( '#supertext_review_briefing' ).val() : '',
+			// Only whether the review is optimised: the briefing text goes to Supertext with the order.
+			optimise: $( '#supertext_review_optimise' ).is( ':checked' ) ? 1 : 0,
 			post_ids: ids
 		} ).done( function ( res ) {
 			if ( res && res.success ) {
@@ -308,12 +309,6 @@
 			$( '#supertext_review_token' ).val( '' );
 			clearTimeout( quoteTimer );
 			quoteTimer = setTimeout( fetchQuote, 300 );
-		} );
-		// Typing a briefing changes the price: new quote.
-		$( '#supertext_review_briefing' ).on( 'input', function () {
-			$( '#supertext_review_token' ).val( '' );
-			clearTimeout( quoteTimer );
-			quoteTimer = setTimeout( fetchQuote, 800 );
 		} );
 		// Selection changes (row checkboxes + the header "select all") re-quote.
 		$( document ).on( 'change', '#the-list input[name="post[]"], #cb-select-all-1, #cb-select-all-2', scheduleQuote );

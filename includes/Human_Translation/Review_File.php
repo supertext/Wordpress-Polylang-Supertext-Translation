@@ -37,13 +37,6 @@ final class Review_File {
 	const MAX_BRIEFING = 2000;
 
 	/**
-	 * The briefing of a quote with *Optimise your review* ticked, and of an order whose briefing
-	 * field was left empty. A briefing is what orders Optimisation, and its price doesn't depend
-	 * on the text, so the quote never sends what the user is typing.
-	 */
-	const OPTIMISE_BRIEFING = 'Please optimise the translation (style and fluency).';
-
-	/**
 	 * Renders the review file for several posts.
 	 *
 	 * @param array<int, array<int, array{context: string, singular: string}>> $posts Post id => entries ({@see Content::collect()}).

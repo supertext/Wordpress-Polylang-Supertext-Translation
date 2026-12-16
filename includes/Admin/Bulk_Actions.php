@@ -906,8 +906,7 @@ class Bulk_Actions {
 		}
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce checked above.
 		$target_lang = sanitize_key( wp_unslash( $_POST['target_lang'] ?? '' ) );
-		// The price only depends on whether the review is optimised, not on the briefing's text.
-		$briefing    = empty( $_POST['optimise'] ) ? '' : \Supertext\Polylang\Human_Translation\Review_File::OPTIMISE_BRIEFING;
+		$briefing    = sanitize_textarea_field( wp_unslash( $_POST['briefing'] ?? '' ) );
 		$post_ids    = array_map( 'intval', (array) ( $_POST['post_ids'] ?? array() ) );
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 		if ( '' === $target_lang || array() === $post_ids ) {

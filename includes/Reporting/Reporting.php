@@ -48,6 +48,8 @@ final class Reporting {
 	 * @var string
 	 */
 	const PLUGIN_NAME = 'supertext-wordpress-polylang';
+	/** The plugin's slug for Supertext Plugin Health: its GitHub repository name in lower case (integrations-demo-assets → DEMOS.md). */
+	const PLUGIN_SLUG = 'wordpress-polylang-supertext-translation';
 
 	/**
 	 * The system's name, in its own spelling.
@@ -189,7 +191,7 @@ final class Reporting {
 	 * @return PingResponse
 	 */
 	public static function ping( ?string $challenge, bool $enabled ): PingResponse {
-		return InstallationReporter::pingResponse( $challenge, self::PLUGIN_NAME, $enabled );
+		return InstallationReporter::pingResponse( $challenge, self::PLUGIN_SLUG, $enabled );
 	}
 
 	/**
@@ -480,7 +482,7 @@ final class Reporting {
 		return new InstallationReporter(
 			enabled: $this->enabled && null !== $this->site_url,
 			siteUrl: $this->site_url ?? '',
-			pluginName: self::PLUGIN_NAME,
+			pluginName: self::PLUGIN_SLUG,
 			pluginVersion: $this->plugin_version,
 			systemName: self::SYSTEM_NAME,
 			keyChecker: new CallableKeyChecker(

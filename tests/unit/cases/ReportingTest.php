@@ -150,7 +150,7 @@ class ReportingTest extends TestCase {
 		$this->assertTrue( $result->sent );
 
 		$report = $this->reports()[0];
-		$this->assertSame( 'supertext-wordpress-polylang', $report['plugin']['name'] );
+		$this->assertSame( 'wordpress-polylang-supertext-translation', $report['plugin']['name'] );
 		$this->assertSame( '1.0.0', $report['plugin']['version'] );
 		$this->assertSame( array( 'name' => 'WordPress', 'version' => '6.9' ), $report['system'] );
 		$this->assertSame( 'https://www.example.ch/', $report['site_url'] );
@@ -269,7 +269,7 @@ class ReportingTest extends TestCase {
 	public function test_ping(): void {
 		$ok = Reporting::ping( 'abcdefghijklmnop', true );
 		$this->assertSame( 200, $ok->status );
-		$this->assertSame( array( 'ok' => true, 'plugin' => 'supertext-wordpress-polylang', 'challenge' => 'abcdefghijklmnop' ), json_decode( $ok->body, true ) );
+		$this->assertSame( array( 'ok' => true, 'plugin' => 'wordpress-polylang-supertext-translation', 'challenge' => 'abcdefghijklmnop' ), json_decode( $ok->body, true ) );
 		$this->assertSame( 'no-store', $ok->headers['Cache-Control'] );
 
 		$this->assertSame( 400, Reporting::ping( '<script>', true )->status );

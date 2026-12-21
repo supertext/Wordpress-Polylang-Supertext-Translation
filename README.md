@@ -309,7 +309,7 @@ gives it what WordPress knows and wires the hooks.
   `SUPERTEXT_VERSION_REPORTS` (`0/false/off/no`, `1/true/on/yes`) on the server wins
   (`reportsEnabled()`); the page says so. Off: no reports, ping 404. `SUPERTEXT_REPORT_URL`
   sends reports elsewhere (tests: a fake transport).
-- **Report fields:** `site_url` = `home_url( '/' )`; plugin `supertext-wordpress-polylang`
+- **Report fields:** `site_url` = `home_url( '/' )`; plugin `wordpress-polylang-supertext-translation`
   with `SUPERTEXT_POLYLANG_VERSION` (the plugin header's version); system `WordPress` with
   `get_bloginfo( 'version' )`; runtime PHP; `callback.url` = `rest_url( 'supertext/v1/ping' )`.
   HTTP goes through `Wp_Http_Transport` (`wp_remote_request()`; Plugin Health's reports via

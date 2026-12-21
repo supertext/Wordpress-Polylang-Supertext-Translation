@@ -114,7 +114,7 @@ class CommandoTest extends TestCase {
 		$response = Commando::handle_ping( $request );
 
 		$this->assertSame( 200, $response->status );
-		$this->assertSame( array( 'ok' => true, 'plugin' => 'supertext-wordpress-polylang', 'challenge' => 'abcdefghijklmnop' ), $response->data );
+		$this->assertSame( array( 'ok' => true, 'plugin' => 'wordpress-polylang-supertext-translation', 'challenge' => 'abcdefghijklmnop' ), $response->data );
 		$this->assertSame( 'no-store', $response->headers['Cache-Control'] );
 
 		$this->options['supertext_polylang_settings'] = array( 'version_reports' => false );

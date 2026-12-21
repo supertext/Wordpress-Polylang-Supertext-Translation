@@ -249,7 +249,7 @@ set. With version information off, nothing is sent and the ping answers 404.
 **Ping endpoint:** `https://<your site>/wp-json/supertext/v1/ping` (with plain permalinks
 `https://<your site>/?rest_route=/supertext/v1/ping`). Supertext calls it with
 `?challenge=…` to check that the site is reachable; it needs no login and answers only
-`{"ok":true,"plugin":"supertext-wordpress-polylang","challenge":"…"}`, with
+`{"ok":true,"plugin":"wordpress-polylang-supertext-translation","challenge":"…"}`, with
 `Cache-Control: no-store`. Exclude it from page caches and firewalls that block the REST API
 if Supertext should see the site as reachable.
 

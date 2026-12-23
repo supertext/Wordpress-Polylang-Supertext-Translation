@@ -10,7 +10,7 @@
     "movie:install": "node movie-install.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "dotenv": "^18.0.10"
   }
 }

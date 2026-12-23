@@ -8,9 +8,9 @@
 # SUPERTEXT_API_KEY, SUPERTEXT_ACCOUNT_EMAIL, SUPERTEXT_ENVIRONMENT, POLYLANG_PRO_ZIP_URL
 # and POLYLANG_PRO_ZIP_TOKEN (optional), DEMO_SKIP_PLUGIN (install movie) — see docs/DEVELOPER.md → Demo site.
 
-FROM php:8.5-apache@sha256:256c25149bca6639f538ece3c5dda90684409227dec546b87ca174950569b8f1
+FROM php:8.6-apache@sha256:2d32fba858407e43fb6693f2c90054dede2f4277c74380910c4482f4091491ac
 
-# OPcache is built into PHP 8.5: no extension to install (php.ini still configures it).
+# OPcache is built into PHP since 8.5: no extension to install (php.ini still configures it).
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev libwebp-dev libfreetype6-dev unzip curl less mariadb-client \
     && docker-php-ext-configure gd --with-jpeg --with-webp --with-freetype \

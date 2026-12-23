@@ -82,7 +82,7 @@ jobs:
           echo "DEMO_EDITOR_EMAIL=editor@polylang-docs.test" >> "$GITHUB_ENV"
           mkdir -p build/supertext-polylang
           cp supertext-polylang.php README.md LICENSE build/supertext-polylang/
-          cp -r includes assets languages build/supertext-polylang/
+          cp -R includes assets languages build/supertext-polylang/
           ( cd build && zip -qr supertext-polylang.zip supertext-polylang )
           # The demo starts with this function in the next steps.
           cat > /tmp/start_demo.sh <<'SH'

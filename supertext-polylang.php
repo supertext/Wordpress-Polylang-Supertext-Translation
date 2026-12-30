@@ -5,7 +5,7 @@
  * Description:       Adds Supertext as a native machine-translation and human translation service in Polylang Pro.
  * Version:           1.8.0
  * Requires at least: 6.8
- * Requires PHP:      8.2
+ * Requires PHP:      8.3
  * Author:            Supertext
  * Author URI:        https://www.supertext.com
  * Text Domain:       supertext-polylang
